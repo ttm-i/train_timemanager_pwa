@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#122923">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="./style.css">
+<title>つぎの電車</title>
+</head>
+<body>
+<header><div class="bar"><strong>つぎの電車</strong><time id="clock"></time></div></header>
+<main>
+  <div class="toolbar">
+    <select id="boards" aria-label="登録した時刻表"></select>
+    <button id="add" type="button">＋ 登録</button>
+  </div>
+  <section class="hero" aria-labelledby="station">
+    <p id="line"></p><h1 id="station"></h1><p id="direction"></p>
+    <div class="arrival"><div><p>次の発車まで</p><strong id="count"></strong></div><span id="next"></span></div>
+  </section>
+  <div class="section-head"><h2>発車時刻</h2><button id="follow" type="button">現在時刻へ</button></div>
+  <ol id="timeline" tabindex="0" aria-label="発車時刻一覧"></ol>
+  <button id="edit" type="button">時刻表を編集</button>
+</main>
+<dialog>
+  <form>
+    <h2 id="form-title">時刻表を登録</h2>
+    <label>駅<input name="station" required maxlength="60" placeholder="例：東京駅"></label>
+    <label>路線<input name="line" required maxlength="60" placeholder="例：中央線"></label>
+    <label>方面<input name="direction" required maxlength="60" placeholder="例：新宿・高尾方面"></label>
+    <label>発車時刻<textarea name="times" rows="4" required placeholder="07:05 07:18 07:32"></textarea></label>
+    <p class="hint">時刻はスペース、改行、カンマで区切れます。深夜は 24:15 のようにも入力できます。登録した時刻は毎日使います。</p>
+    <p id="error" role="alert"></p>
+    <div class="actions"><button id="cancel" type="button">キャンセル</button><button class="primary">保存</button></div>
+  </form>
+</dialog>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
