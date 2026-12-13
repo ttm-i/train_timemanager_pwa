@@ -16,7 +16,10 @@ export async function watchForUpdates() {
   }
 
   function showUpdate() {
-    if ((!pageWorker || pageWorker === workers.controller) && !registration.waiting) return;
+    if (!pageWorker) return;
+    const waiting = registration.waiting;
+    const hasWaitingUpdate = waiting && waiting !== pageWorker;
+    if (!hasWaitingUpdate && pageWorker === workers.controller) return;
     notice.hidden = false;
     status.textContent = '新しいバージョンがあります';
   }
@@ -72,6 +75,7 @@ export async function watchForUpdates() {
     next.postMessage('activate-update');
   };
 
+  pageWorker ??= workers.controller;
   showUpdate();
   check();
 }
