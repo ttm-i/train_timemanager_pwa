@@ -26,13 +26,19 @@ export function shiftServiceDate(date, days) {
   return new Date(Date.parse(date + 'T00:00:00Z') + days * DAY_MS).toISOString().slice(0, 10);
 }
 
+export function holidayDataForYear(holidays, year) {
+  const imported = holidays.imported;
+  return imported && year >= imported.firstYear && year <= imported.lastYear ? imported : holidays;
+}
+
 export function diagramFor(date, holidays, override) {
   const year = Number(date.slice(0, 4));
-  const imported = holidays.imported;
-  const data = imported && year >= imported.firstYear && year <= imported.lastYear ? imported : holidays;
+  const data = holidayDataForYear(holidays, year);
   const covered = year >= data.firstYear && year <= data.lastYear;
   const day = new Date(date + 'T00:00:00Z').getUTCDay();
-  const automatic = day === 0 || day === 6 || (covered && Object.hasOwn(data.dates, date))
+  const isHoliday = Object.hasOwn(holidays.edits ?? {}, date)
+    ? holidays.edits[date] !== null : covered && Object.hasOwn(data.dates, date);
+  const automatic = day === 0 || day === 6 || isHoliday
     ? 'holiday' : 'weekday';
   const manual = override.mode !== 'auto' && override.serviceDate === date;
   return { mode: manual ? override.mode : automatic, manual, covered };

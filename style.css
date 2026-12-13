@@ -209,3 +209,7 @@ dialog .form-actions {
 #open-holiday-source { color: inherit; }
 #holiday-status:empty { display: none; }
 #timeline-span { margin-top: 5px; max-width: 100%; }
+#holiday-list strong { font-size: .9rem; }
+.holiday-row-actions { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.holiday-row-actions button { font-size: .8rem; }
+#holiday-entry input[type="date"] { min-width: 0; max-width: 100%; }

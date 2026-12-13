@@ -1,5 +1,5 @@
-import { holidaySourceUrl, validHolidayData } from './holiday-csv.mjs?v=14';
-import { expireOverride, isServiceDate, validTimetableTime } from './schedule.mjs?v=14';
+import { holidaySourceUrl, validHolidayData } from './holiday-csv.mjs?v=15';
+import { expireOverride, isServiceDate, validTimetableTime } from './schedule.mjs?v=15';
 
 export const SETTINGS_KEY = 'train_timemanager.settings';
 export const MAX_DIRECTIONS = 4;
@@ -116,6 +116,10 @@ export function validateSettings(data) {
   requireValid(data.holidaySource === undefined
     || (typeof data.holidaySource === 'string' && holidaySourceUrl(data.holidaySource)), '祝日の取得元URLが不正です。');
   requireValid(data.importedHolidays === undefined || validHolidayData(data.importedHolidays), '祝日データが不正です。');
+  requireValid(data.holidayEdits === undefined || (record(data.holidayEdits)
+    && Object.entries(data.holidayEdits).every(([date, name]) =>
+      isServiceDate(date) && (name === null || (typeof name === 'string' && name.trim())))),
+  '祝日の手動変更が不正です。');
   checkSelection(data.selectedDirectionIds, 0);
   requireValid(data.activeSetId === null || data.displaySets.some((set) =>
     set.id === data.activeSetId && sameSelection(set.directionIds, data.selectedDirectionIds)),

@@ -29,3 +29,15 @@ test('安全な取得元URLと日本時間の日種別に合う表示セット�
   assert.equal(startupSet(settings, '08:00', 'holiday'), holiday);
   assert.equal(startupSet(settings, '08:00', 'weekday'), weekday);
 });
+
+test('手動追加・削除がCSVに優先し、土日は土休日のまま', () => {
+  const imported = parseHolidayCsv(csv('2028/1/1,元日\n2028/1/10,成人の日\n'));
+  const holidays = {
+    firstYear: 2027, lastYear: 2027, dates: {}, imported,
+    edits: { '2028-01-10': null, '2028-01-01': null, '2029-01-02': '手動追加' },
+  };
+  const auto = { mode: 'auto' };
+  assert.equal(diagramFor('2028-01-10', holidays, auto).mode, 'weekday');
+  assert.equal(diagramFor('2028-01-01', holidays, auto).mode, 'holiday');
+  assert.deepEqual(diagramFor('2029-01-02', holidays, auto), { mode: 'holiday', manual: false, covered: false });
+});

@@ -7,9 +7,9 @@
 <meta name="theme-color" content="#11201b" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="マイ時刻表">
-<link rel="manifest" href="./manifest.webmanifest?v=14">
+<link rel="manifest" href="./manifest.webmanifest?v=15">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<link rel="stylesheet" href="./style.css?v=14">
+<link rel="stylesheet" href="./style.css?v=15">
 <title>マイ時刻表</title>
 </head>
 <body>
@@ -35,7 +35,7 @@
     </div>
     <p id="startup-error" role="alert" hidden>
       アプリを読み込めませんでした。オンラインで開き直してください。
-      <a href="./?repair=14">再読み込み</a>
+      <a href="./?repair=15">再読み込み</a>
     </p>
     <p id="status" role="status" hidden></p>
   </header>
@@ -137,10 +137,35 @@
     </div>
   </form>
   <div class="backup-actions">
+    <button id="review-holidays" type="button">祝日を確認・編集</button>
     <button id="import-holiday-file" type="button">祝日CSVを取り込む</button>
     <input id="holiday-file" type="file" accept=".csv,text/csv" hidden>
   </div>
   <p id="holiday-status" role="status"></p>
+</dialog>
+<dialog id="holiday-review" aria-labelledby="holiday-review-title">
+  <div class="toolbar">
+    <h2 id="holiday-review-title">祝日を確認・編集</h2>
+    <form method="dialog"><button>閉じる</button></form>
+  </div>
+  <div class="toolbar selection">
+    <label>表示する年 <select id="holiday-year"></select></label>
+    <button id="new-holiday" type="button">祝日を追加</button>
+  </div>
+  <p id="holiday-year-source" class="note"></p>
+  <p id="holiday-review-status" role="status" hidden></p>
+  <div id="holiday-list"></div>
+</dialog>
+<dialog id="holiday-entry" aria-labelledby="holiday-entry-title">
+  <form>
+    <h2 id="holiday-entry-title"></h2>
+    <label>日付<input name="date" type="date" required></label>
+    <label>祝日名<input name="name" required maxlength="100"></label>
+    <p id="holiday-entry-status" role="alert" hidden></p>
+    <div class="toolbar form-actions">
+      <button id="cancel-holiday-entry" type="button">キャンセル</button><button>保存</button>
+    </div>
+  </form>
 </dialog>
 <dialog id="backup-dialog" aria-labelledby="backup-title">
   <div class="toolbar">
@@ -198,7 +223,7 @@
   </form>
 </dialog>
 <script type="module">
-  import('./app.js?v=14').catch((error) => {
+  import('./app.js?v=15').catch((error) => {
     console.error(error);
     document.getElementById('startup-error').hidden = false;
   });
