@@ -9,7 +9,7 @@ export async function watchForUpdates() {
   let registration;
 
   try {
-    registration = await workers.register('./sw.js');
+    registration = await workers.register('./sw.js', { updateViaCache: 'none' });
   } catch (error) {
     console.error(error);
     return;

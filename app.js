@@ -1,11 +1,11 @@
-import { setupHolidayImport } from './holiday-csv.mjs';
-import { setupTimeWheel } from './time-wheel.mjs';
-import { setupBackup } from './backup.mjs';
-import { watchForUpdates } from './updates.mjs';
-import { setupManagement } from './management.mjs';
-import { DAY_MS, MINUTE_MS, calendarDate, departureTime, diagramFor, parseTimetable, serviceDate, shiftServiceDate } from './schedule.mjs';
-import { DEFAULT_TIMELINE_SPAN, MAX_DIRECTIONS, startupSet, directionsInOrder, organizeReferences, readSettings, saveSettings } from './settings.mjs';
-import { clockSeconds, clockTime, contrastColor, countdown, scheduledTimes, timelineWindow } from './timeline.mjs';
+import { setupHolidayImport } from './holiday-csv.mjs?v=14';
+import { setupTimeWheel } from './time-wheel.mjs?v=14';
+import { setupBackup } from './backup.mjs?v=14';
+import { watchForUpdates } from './updates.mjs?v=14';
+import { setupManagement } from './management.mjs?v=14';
+import { DAY_MS, MINUTE_MS, calendarDate, departureTime, diagramFor, parseTimetable, serviceDate, shiftServiceDate } from './schedule.mjs?v=14';
+import { DEFAULT_TIMELINE_SPAN, MAX_DIRECTIONS, startupSet, directionsInOrder, organizeReferences, readSettings, saveSettings } from './settings.mjs?v=14';
+import { clockSeconds, clockTime, contrastColor, countdown, scheduledTimes, timelineWindow } from './timeline.mjs?v=14';
 
 const get = (id) => document.getElementById(id);
 const scroll = get('scroll');
@@ -14,7 +14,7 @@ const editor = get('editor');
 const form = editor.querySelector('form');
 const colors = [['緑', '#296c55'], ['青', '#29658b'], ['紫', '#7d4c98'], ['茶', '#a34f2f']];
 const auto = { mode: 'auto', serviceDate: null };
-const bundledHolidays = await fetch('./holidays.json').then((response) => {
+const bundledHolidays = await fetch('./holidays.json?v=14').then((response) => {
   if (!response.ok) throw new Error('祝日データを読み込めませんでした。');
   return response.json();
 }).catch(() => ({ firstYear: 1, lastYear: 0, dates: {} }));

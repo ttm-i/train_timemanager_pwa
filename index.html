@@ -7,9 +7,9 @@
 <meta name="theme-color" content="#11201b" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="マイ時刻表">
-<link rel="manifest" href="./manifest.webmanifest?v=13">
+<link rel="manifest" href="./manifest.webmanifest?v=14">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<link rel="stylesheet" href="./style.css?v=13">
+<link rel="stylesheet" href="./style.css?v=14">
 <title>マイ時刻表</title>
 </head>
 <body>
@@ -33,6 +33,10 @@
       <span id="update-status" role="status"></span>
       <button id="apply-update" type="button">最新版に更新</button>
     </div>
+    <p id="startup-error" role="alert" hidden>
+      アプリを読み込めませんでした。オンラインで開き直してください。
+      <a href="./?repair=14">再読み込み</a>
+    </p>
     <p id="status" role="status" hidden></p>
   </header>
   <div id="headings" class="columns" hidden></div>
@@ -193,6 +197,11 @@
     <h2>方面の詳細</h2><p id="detail-text"></p><button>閉じる</button>
   </form>
 </dialog>
-<script type="module" src="./app.js?v=13"></script>
+<script type="module">
+  import('./app.js?v=14').catch((error) => {
+    console.error(error);
+    document.getElementById('startup-error').hidden = false;
+  });
+</script>
 </body>
 </html>

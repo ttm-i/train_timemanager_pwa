@@ -1,5 +1,5 @@
-import { holidaySourceUrl, validHolidayData } from './holiday-csv.mjs';
-import { expireOverride, isServiceDate, validTimetableTime } from './schedule.mjs';
+import { holidaySourceUrl, validHolidayData } from './holiday-csv.mjs?v=14';
+import { expireOverride, isServiceDate, validTimetableTime } from './schedule.mjs?v=14';
 
 export const SETTINGS_KEY = 'train_timemanager.settings';
 export const MAX_DIRECTIONS = 4;
