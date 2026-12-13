@@ -1,3 +1,4 @@
+import { watchForUpdates } from './updates.mjs';
 import { setupManagement } from './management.mjs';
 import { DAY_MS, MINUTE_MS, departureTime, diagramFor, parseTimetable, serviceDate, shiftServiceDate } from './schedule.mjs';
 import { MAX_DIRECTIONS, directionsInOrder, organizeReferences, readSettings, saveSettings } from './settings.mjs';
@@ -342,4 +343,4 @@ else {
   for (const id of ['add', 'diagram', 'manage', 'choose', 'sets']) get(id).disabled = true;
 }
 restart();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.error);
+watchForUpdates();

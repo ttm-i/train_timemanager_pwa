@@ -158,12 +158,22 @@ export function setupManagement({ state, update, toggle, editDirection }) {
   function controls(items, index, context, edit) {
     const item = items[index];
     const group = textNode('div', '', 'item-actions');
-    const up = button('↑', () => move(context, item.id, -1), `${item.name}を上に移動`);
-    const down = button('↓', () => move(context, item.id, 1), `${item.name}を下に移動`);
-    up.disabled = index === 0;
-    down.disabled = index === items.length - 1;
-    group.append(up, down, button('編集', edit, `${item.name}を編集`),
-      button('削除', () => remove(context, item), `${item.name}を削除`));
+    const menu = get('item-menu');
+    const more = button('⋯', () => {
+      get('item-menu-title').textContent = item.name;
+      const run = (action) => () => {
+        menu.close();
+        action();
+      };
+      const up = button('上に移動', run(() => move(context, item.id, -1)));
+      const down = button('下に移動', run(() => move(context, item.id, 1)));
+      up.disabled = index === 0;
+      down.disabled = index === items.length - 1;
+      get('item-menu-actions').replaceChildren(up, down, button('削除', run(() => remove(context, item))));
+      menu.showModal();
+    }, `${item.name}のその他の操作`);
+    more.setAttribute('aria-haspopup', 'dialog');
+    group.append(button('編集', edit, `${item.name}を編集`), more);
     return group;
   }
 
@@ -174,8 +184,10 @@ export function setupManagement({ state, update, toggle, editDirection }) {
       if (details.open) expanded.add(item.id);
       else expanded.delete(item.id);
     };
-    details.append(textNode('summary', item.name), actions, children);
-    return details;
+    details.append(textNode('summary', item.name), children);
+    const row = textNode('div', '', 'management-branch');
+    row.append(details, actions);
+    return row;
   }
 
   function renderSettings() {

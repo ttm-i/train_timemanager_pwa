@@ -1,7 +1,7 @@
-const cacheName = `train-timetable-${self.registration.scope}-v6`;
-const assets = ['./', './index.html', './style.css?v=6', './app.js?v=6', './manifest.webmanifest?v=6',
+const cacheName = `train-timetable-${self.registration.scope}-v7`;
+const assets = ['./', './index.html', './style.css?v=7', './app.js?v=7', './manifest.webmanifest?v=7',
   './icon-192.png', './icon-512.png', './timeline.mjs', './schedule.mjs',
-  './settings.mjs', './management.mjs', './holidays.json'];
+  './settings.mjs', './management.mjs', './updates.mjs', './holidays.json'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(assets)));
@@ -12,7 +12,11 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(caches.keys().then((keys) => Promise.all(
     keys.filter((key) => key.startsWith(prefix) && key !== cacheName)
       .map((key) => caches.delete(key)),
-  )));
+  )).then(() => self.clients.claim()));
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data === 'activate-update') event.waitUntil(self.skipWaiting());
 });
 
 const assetUrls = new Set(assets.map((asset) => new URL(asset, self.registration.scope).href));

@@ -95,12 +95,36 @@ dialog input[type="color"] { width: 60px; min-height: 32px; }
 dialog fieldset { margin: 8px 0 0; border: 1px solid var(--edge); border-radius: 8px; font-size: .85rem; }
 #palette { display: flex; flex-wrap: wrap; gap: 5px; }
 #palette button { min-width: 44px; }
-#hierarchy details { border: 1px solid var(--edge); border-radius: 8px; margin: 6px 0; padding: 5px; }
-#hierarchy summary { cursor: pointer; padding: 7px 2px; overflow-wrap: anywhere; }
+#hierarchy .management-branch {
+  position: relative;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  margin: 6px 0;
+  padding: 5px;
+}
+#hierarchy summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 10px 100px 10px 2px;
+  overflow-wrap: anywhere;
+}
+.management-branch > .item-actions { position: absolute; inset: 5px 5px auto auto; }
 .nested-items { padding-left: 8px; }
-.item-actions { display: flex; flex-wrap: wrap; gap: 4px; margin: 3px 0; }
-.item-actions button { min-width: 42px; font-size: .8rem; }
-.management-item { padding: 6px 2px; overflow-wrap: anywhere; border-top: 1px solid var(--edge); }
+.item-actions { display: flex; gap: 4px; }
+.item-actions button { width: 44px; padding: 0; font-size: .8rem; }
+.management-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 2px;
+  overflow-wrap: anywhere;
+  border-top: 1px solid var(--edge);
+}
+.management-item strong { min-width: 0; }
+#item-menu-title { overflow-wrap: anywhere; }
+#item-menu-actions { display: grid; gap: 6px; margin-top: 8px; }
+#update-notice { margin-block: 4px; padding-inline-start: 6px; background: var(--selected); border-radius: 9px; font-size: .82rem; }
 #all-directions { display: grid; gap: 6px; margin-top: 8px; }
 #all-directions button { text-align: left; overflow-wrap: anywhere; }
 #all-directions [aria-pressed="true"] { background: var(--selected); }
