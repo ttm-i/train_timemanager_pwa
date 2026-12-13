@@ -1,8 +1,8 @@
-const cacheName = `train-timetable-${self.registration.scope}-v15`;
-const entry = './index.html?v=15';
-const assets = [entry, './style.css?v=15', './app.js?v=15', './manifest.webmanifest?v=15',
-  './icon-192.png', './icon-512.png', './timeline.mjs?v=15', './schedule.mjs?v=15',
-  './settings.mjs?v=15', './management.mjs?v=15', './updates.mjs?v=15', './backup.mjs?v=15', './time-wheel.mjs?v=15', './holidays.json?v=15', './holiday-csv.mjs?v=15', './holiday-editor.mjs?v=15'];
+const cacheName = `train-timetable-${self.registration.scope}-v16`;
+const entry = './index.html?v=16';
+const assets = [entry, './style.css?v=16', './app.js?v=16', './manifest.webmanifest?v=16',
+  './icon-192.png', './icon-512.png', './timeline.mjs?v=16', './schedule.mjs?v=16',
+  './settings.mjs?v=16', './management.mjs?v=16', './updates.mjs?v=16', './backup.mjs?v=16', './time-wheel.mjs?v=16', './holidays.json?v=16', './holiday-csv.mjs?v=16', './holiday-editor.mjs?v=16'];
 
 self.addEventListener('install', (event) => {
   const requests = assets.map((asset) => new Request(new URL(asset, self.registration.scope), { cache: 'reload' }));

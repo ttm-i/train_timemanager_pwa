@@ -7,9 +7,9 @@
 <meta name="theme-color" content="#11201b" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="マイ時刻表">
-<link rel="manifest" href="./manifest.webmanifest?v=15">
+<link rel="manifest" href="./manifest.webmanifest?v=16">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<link rel="stylesheet" href="./style.css?v=15">
+<link rel="stylesheet" href="./style.css?v=16">
 <title>マイ時刻表</title>
 </head>
 <body>
@@ -35,7 +35,7 @@
     </div>
     <p id="startup-error" role="alert" hidden>
       アプリを読み込めませんでした。オンラインで開き直してください。
-      <a href="./?repair=15">再読み込み</a>
+      <a href="./?repair=16">再読み込み</a>
     </p>
     <p id="status" role="status" hidden></p>
   </header>
@@ -223,7 +223,7 @@
   </form>
 </dialog>
 <script type="module">
-  import('./app.js?v=15').catch((error) => {
+  import('./app.js?v=16').catch((error) => {
     console.error(error);
     document.getElementById('startup-error').hidden = false;
   });

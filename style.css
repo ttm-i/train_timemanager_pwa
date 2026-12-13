@@ -212,4 +212,10 @@ dialog .form-actions {
 #holiday-list strong { font-size: .9rem; }
 .holiday-row-actions { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
 .holiday-row-actions button { font-size: .8rem; }
-#holiday-entry input[type="date"] { min-width: 0; max-width: 100%; }
+#holiday-entry label { min-width: 0; }
+#holiday-entry input[type="date"] {
+  width: 12rem;
+  min-width: 0;
+  max-width: 100%;
+  justify-self: start;
+}

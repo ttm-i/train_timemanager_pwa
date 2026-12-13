@@ -1,5 +1,5 @@
-import { expireOverride } from './schedule.mjs?v=15';
-import { emptySettings, validateSettings } from './settings.mjs?v=15';
+import { expireOverride } from './schedule.mjs?v=16';
+import { emptySettings, validateSettings } from './settings.mjs?v=16';
 
 export function parseBackup(text, now = Date.now()) {
   let data;

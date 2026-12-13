@@ -1,4 +1,4 @@
-import { parseTimetable, timesAtInterval } from './schedule.mjs?v=15';
+import { parseTimetable, timesAtInterval } from './schedule.mjs?v=16';
 
 const pad = (value) => String(value).padStart(2, '0');
 
