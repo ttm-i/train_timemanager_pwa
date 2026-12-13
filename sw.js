@@ -1,7 +1,7 @@
-const cacheName = `train-timetable-${self.registration.scope}-v7`;
-const assets = ['./', './index.html', './style.css?v=7', './app.js?v=7', './manifest.webmanifest?v=7',
+const cacheName = `train-timetable-${self.registration.scope}-v8`;
+const assets = ['./', './index.html', './style.css?v=8', './app.js?v=8', './manifest.webmanifest?v=8',
   './icon-192.png', './icon-512.png', './timeline.mjs', './schedule.mjs',
-  './settings.mjs', './management.mjs', './updates.mjs', './holidays.json'];
+  './settings.mjs', './management.mjs', './updates.mjs', './backup.mjs', './holidays.json'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(assets)));

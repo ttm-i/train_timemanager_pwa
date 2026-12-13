@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#16372c">
+<meta name="theme-color" content="#edf2ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11201b" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="マイ時刻表">
-<link rel="manifest" href="./manifest.webmanifest?v=7">
+<link rel="manifest" href="./manifest.webmanifest?v=8">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<link rel="stylesheet" href="./style.css?v=7">
+<link rel="stylesheet" href="./style.css?v=8">
 <title>マイ時刻表</title>
 </head>
 <body>
@@ -34,7 +36,7 @@
     <p id="status" role="status" hidden></p>
   </header>
   <div id="headings" class="columns" hidden></div>
-  <div id="empty"><p id="empty-text"></p><button id="add" type="button">時刻表を登録</button></div>
+  <div id="empty"><p id="empty-text"></p><button id="add" type="button">時刻表を登録</button><button id="recover" type="button" hidden>データを復元</button></div>
   <section id="view" aria-label="発車時刻の時間軸" hidden>
     <div id="scroll" tabindex="0" aria-label="上下にスクロールして発車時刻を確認">
       <div id="track"><div id="rows" aria-hidden="true"></div></div>
@@ -58,7 +60,7 @@
     <p class="note">深夜の0〜2時は24〜26時で入力します。</p>
     <fieldset><legend>表示色</legend><div id="palette"></div><label>任意色 <input name="color" type="color" value="#296c55"></label></fieldset>
     <p id="form-error" role="alert"></p>
-    <div class="toolbar"><button id="cancel" type="button">キャンセル</button><button type="submit">保存</button></div>
+    <div class="toolbar form-actions"><button id="cancel" type="button">キャンセル</button><button type="submit">保存</button></div>
   </form>
 </dialog>
 <dialog id="settings-dialog" aria-labelledby="settings-title">
@@ -73,7 +75,24 @@
       <div class="toolbar"><h3>表示セット</h3><button id="new-set" type="button">セットを追加</button></div>
       <div id="set-list"></div>
     </section>
+    <section>
+      <div class="toolbar"><h3>データ</h3><button id="open-backup" type="button">バックアップ</button></div>
+    </section>
   </div>
+</dialog>
+<dialog id="backup-dialog" aria-labelledby="backup-title">
+  <div class="toolbar">
+    <h2 id="backup-title">バックアップ</h2>
+    <form method="dialog"><button>閉じる</button></form>
+  </div>
+  <p>端末のデータ消去に備え、時刻表と設定をファイルに保存できます。</p>
+  <div class="backup-actions">
+    <button id="export-backup" type="button">ファイルに保存</button>
+    <button id="import-backup" type="button">ファイルから復元</button>
+    <input id="backup-file" type="file" accept=".json,application/json" hidden>
+    <button id="reset-settings" type="button" hidden>設定を初期化</button>
+  </div>
+  <p id="backup-status" role="status"></p>
 </dialog>
 <dialog id="item-menu" aria-labelledby="item-menu-title">
   <div class="toolbar">
@@ -88,7 +107,7 @@
     <label>名前<input name="name" required></label>
     <fieldset id="set-options" hidden><legend>表示する方面（1〜4）</legend><div id="set-checkboxes"></div></fieldset>
     <p id="manage-error" role="alert"></p>
-    <div class="toolbar"><button id="cancel-manage" type="button">キャンセル</button><button>保存</button></div>
+    <div class="toolbar form-actions"><button id="cancel-manage" type="button">キャンセル</button><button>保存</button></div>
   </form>
 </dialog>
 <dialog id="choose-dialog" aria-labelledby="choose-title">
@@ -101,6 +120,6 @@
     <h2>方面の詳細</h2><p id="detail-text"></p><button>閉じる</button>
   </form>
 </dialog>
-<script type="module" src="./app.js?v=7"></script>
+<script type="module" src="./app.js?v=8"></script>
 </body>
 </html>

@@ -1,3 +1,4 @@
+import { setupBackup } from './backup.mjs';
 import { watchForUpdates } from './updates.mjs';
 import { setupManagement } from './management.mjs';
 import { DAY_MS, MINUTE_MS, departureTime, diagramFor, parseTimetable, serviceDate, shiftServiceDate } from './schedule.mjs';
@@ -337,9 +338,21 @@ const management = setupManagement({
   toggle,
   editDirection: openDirection,
 });
+setupBackup({
+  state: () => settings,
+  replace(next, report) {
+    if (!save(next, report)) return false;
+    get('manage').disabled = get('diagram').disabled = get('add').disabled = false;
+    get('recover').hidden = true;
+    renderColumns();
+    return true;
+  },
+});
 if (loaded.ok) renderColumns();
 else {
   status(loaded.error);
+  get('recover').hidden = false;
+  get('add').hidden = true;
   for (const id of ['add', 'diagram', 'manage', 'choose', 'sets']) get(id).disabled = true;
 }
 restart();
