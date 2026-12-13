@@ -3,39 +3,87 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#122923">
-<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#16372c">
+<meta name="apple-mobile-web-app-title" content="マイ時刻表">
+<link rel="manifest" href="./manifest.webmanifest?v=5">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<link rel="stylesheet" href="./style.css">
-<title>つぎの電車</title>
+<link rel="stylesheet" href="./style.css?v=5">
+<title>マイ時刻表</title>
 </head>
 <body>
-<header><div class="bar"><strong>つぎの電車</strong><time id="clock"></time></div></header>
 <main>
-  <div class="toolbar">
-    <select id="boards" aria-label="登録した時刻表"></select>
-    <button id="add" type="button">＋ 登録</button>
-  </div>
-  <section class="hero" aria-labelledby="station">
-    <p id="line"></p><h1 id="station"></h1><p id="direction"></p>
-    <div class="arrival"><div><p>次の発車まで</p><strong id="count"></strong></div><span id="next"></span></div>
+  <header>
+    <div class="toolbar"><h1>マイ時刻表</h1><button id="manage" type="button">設定</button></div>
+    <div class="toolbar">
+      <time id="clock" aria-label="日本時間"></time>
+      <select id="diagram" aria-label="ダイヤ">
+        <option value="auto">自動</option>
+        <option value="weekday">平日</option>
+        <option value="holiday">土休日</option>
+      </select>
+    </div>
+    <p class="note">時刻表に基づく予定・遅延未反映 <span id="coverage"></span></p>
+    <div class="toolbar selection">
+      <label>表示セット <select id="sets"></select></label>
+      <button id="choose" type="button">方面を選択</button>
+    </div>
+    <p id="status" role="status" hidden></p>
+  </header>
+  <div id="headings" class="columns" hidden></div>
+  <div id="empty"><p id="empty-text"></p><button id="add" type="button">時刻表を登録</button></div>
+  <section id="view" aria-label="発車時刻の時間軸" hidden>
+    <div id="scroll" tabindex="0" aria-label="上下にスクロールして発車時刻を確認">
+      <div id="track"><div id="rows" aria-hidden="true"></div></div>
+    </div>
+    <div id="now-line" aria-hidden="true"><span>現在</span></div>
+    <button id="resume" type="button" hidden>現在時刻に戻る</button>
   </section>
-  <div class="section-head"><h2>発車時刻</h2><button id="follow" type="button">現在時刻へ</button></div>
-  <ol id="timeline" tabindex="0" aria-label="発車時刻一覧"></ol>
-  <button id="edit" type="button">時刻表を編集</button>
 </main>
-<dialog>
+<dialog id="editor">
   <form>
-    <h2 id="form-title">時刻表を登録</h2>
-    <label>駅<input name="station" required maxlength="60" placeholder="例：東京駅"></label>
-    <label>路線<input name="line" required maxlength="60" placeholder="例：中央線"></label>
-    <label>方面<input name="direction" required maxlength="60" placeholder="例：新宿・高尾方面"></label>
-    <label>発車時刻<textarea name="times" rows="4" required placeholder="07:05 07:18 07:32"></textarea></label>
-    <p class="hint">時刻はスペース、改行、カンマで区切れます。深夜は 24:15 のようにも入力できます。登録した時刻は毎日使います。</p>
-    <p id="error" role="alert"></p>
-    <div class="actions"><button id="cancel" type="button">キャンセル</button><button class="primary">保存</button></div>
+    <h2 id="editor-title">時刻表を登録</h2>
+    <label>駅<input name="station" required placeholder="例：東京駅"></label>
+    <label>路線<input name="line" required placeholder="例：中央線"></label>
+    <label>方面<input name="direction" required placeholder="例：高尾方面"></label>
+    <div class="toolbar timetable-tabs" aria-label="編集するダイヤ">
+      <button type="button" id="edit-weekday">平日</button>
+      <button type="button" id="edit-holiday">土休日</button>
+    </div>
+    <label id="weekday-input">平日の発車時刻<textarea name="weekday" rows="2" placeholder="07:05 07:12 24:15"></textarea></label>
+    <label id="holiday-input" hidden>土休日の発車時刻<textarea name="holiday" rows="2"></textarea></label>
+    <p class="note">深夜の0〜2時は24〜26時で入力します。</p>
+    <fieldset><legend>表示色</legend><div id="palette"></div><label>任意色 <input name="color" type="color" value="#296c55"></label></fieldset>
+    <p id="form-error" role="alert"></p>
+    <div class="toolbar"><button id="cancel" type="button">キャンセル</button><button type="submit">保存</button></div>
   </form>
 </dialog>
-<script type="module" src="./app.js"></script>
+<dialog id="settings-dialog" aria-labelledby="settings-title">
+  <div class="toolbar"><h2 id="settings-title">設定</h2><button id="close-settings" type="button">閉じる</button></div>
+  <p id="settings-error" role="alert" hidden></p>
+  <section><div class="toolbar"><h3>駅・路線・方面</h3><button id="new-station" type="button">駅を追加</button></div>
+  <div id="hierarchy"></div></section>
+  <section><div class="toolbar"><h3>表示セット</h3><button id="new-set" type="button">セットを追加</button></div>
+  <div id="set-list"></div></section>
+</dialog>
+<dialog id="manage-editor">
+  <form>
+    <h2 id="manage-title"></h2>
+    <label>名前<input name="name" required></label>
+    <fieldset id="set-options" hidden><legend>表示する方面（1〜4）</legend><div id="set-checkboxes"></div></fieldset>
+    <p id="manage-error" role="alert"></p>
+    <div class="toolbar"><button id="cancel-manage" type="button">キャンセル</button><button>保存</button></div>
+  </form>
+</dialog>
+<dialog id="choose-dialog" aria-labelledby="choose-title">
+  <div class="toolbar"><h2 id="choose-title">方面を選択</h2><form method="dialog"><button>閉じる</button></form></div>
+  <p id="choose-error" role="alert" hidden></p>
+  <div id="all-directions"></div>
+</dialog>
+<dialog id="details">
+  <form method="dialog">
+    <h2>方面の詳細</h2><p id="detail-text"></p><button>閉じる</button>
+  </form>
+</dialog>
+<script type="module" src="./app.js?v=5"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 {
-  "name": "つぎの電車",
-  "short_name": "つぎの電車",
+  "name": "train_timemanager",
+  "short_name": "マイ時刻表",
   "lang": "ja",
   "id": "./",
   "start_url": "./",

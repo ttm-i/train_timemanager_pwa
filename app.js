@@ -1,178 +1,345 @@
+import { setupManagement } from './management.mjs';
+import { DAY_MS, MINUTE_MS, departureTime, diagramFor, parseTimetable, serviceDate, shiftServiceDate } from './schedule.mjs';
+import { MAX_DIRECTIONS, directionsInOrder, organizeReferences, readSettings, saveSettings } from './settings.mjs';
+import { clockSeconds, clockTime, contrastColor, countdown, scheduledTimes, timelineWindow } from './timeline.mjs';
+
 const get = (id) => document.getElementById(id);
-const sample = {
-  station: 'みほん駅', line: 'サンプル線', direction: '市街地方面',
-  times: Array.from({ length: 144 }, (_, index) => index * 10),
-};
-const storageKey = 'train-timetables-v1';
-let saved;
+const scroll = get('scroll');
+const rows = get('rows');
+const editor = get('editor');
+const form = editor.querySelector('form');
+const colors = [['緑', '#296c55'], ['青', '#29658b'], ['紫', '#7d4c98'], ['茶', '#a34f2f']];
+const auto = { mode: 'auto', serviceDate: null };
+const holidays = await fetch('./holidays.json').then((response) => {
+  if (!response.ok) throw new Error('祝日データを読み込めませんでした。');
+  return response.json();
+}).catch(() => ({ firstYear: 1, lastYear: 0, dates: {} }));
+let storage;
 try {
-  saved = JSON.parse(localStorage.getItem(storageKey));
+  storage = window.localStorage;
 } catch {
-  saved = null;
+  // readSettings reports unavailable storage.
 }
-let boards = saved?.boards ?? [];
-let selected = saved?.selected ?? -1;
-const dialog = document.querySelector('dialog');
-const form = dialog.querySelector('form');
-const timeline = get('timeline');
-const japanClock = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
-});
-let editing;
-let lastNext = -1;
+const loaded = readSettings(storage);
+let settings = loaded.settings;
+let columns = [];
 let following = true;
-let departures = [];
+let anchorDate;
+let anchor = 0;
+let trackMinuteHeight = 0;
+let lastSecond = -1;
+let rowStamp = '';
+let frameId = 0;
+let tables = new Map();
+let originalForm;
+let directionEdit;
 
-function formatTime(minutes) {
-  const withinDay = minutes % 1440;
-  return [Math.floor(withinDay / 60), withinDay % 60]
-    .map((part) => String(part).padStart(2, '0')).join(':');
+function status(message) {
+  get('status').hidden = !message;
+  get('status').textContent = message;
 }
 
-function showBoard() {
-  const board = boards[selected] ?? sample;
-  get('boards').replaceChildren(
-    new Option('サンプル時刻表', '-1'),
-    ...boards.map((item, index) => new Option(
-      `${item.station} · ${item.line} · ${item.direction}`, String(index),
-    )),
-  );
-  get('boards').value = String(selected);
-  get('station').textContent = board.station;
-  get('line').textContent = board.line;
-  get('direction').textContent = board.direction;
-  get('edit').hidden = selected === -1;
-  departures = [...new Set([-1440, 0, 1440].flatMap(
-    (offset) => board.times.map((minute) => minute + offset),
-  ))].filter((minute) => minute >= 0 && minute < 2880).sort((a, b) => a - b);
-  timeline.replaceChildren(...departures.map((minute) => {
-    const row = document.createElement('li');
-    const time = document.createElement('span');
-    time.className = 'departure';
-    time.textContent = formatTime(minute);
-    if (minute >= 1440) {
-      const day = document.createElement('span');
-      day.className = 'day';
-      day.textContent = '翌日';
-      time.append(day);
-    }
-    row.append(time, document.createElement('span'));
-    return row;
-  }));
-  lastNext = -1;
-  following = true;
-  tick();
-}
-
-function scrollToNext() {
-  const row = timeline.children[lastNext];
-  if (row) {
-    timeline.scrollTo({
-      top: row.getBoundingClientRect().top - timeline.getBoundingClientRect().top
-        + timeline.scrollTop - row.offsetHeight,
-      behavior: 'smooth',
-    });
-  }
-}
-
-function tick() {
-  const time = japanClock.format(new Date());
-  get('clock').textContent = `${time.slice(0, 5)} JST`;
-  const [hour, minute, second] = time.split(':').map(Number);
-  const now = hour * 3600 + minute * 60 + second;
-  const nextIndex = departures.findIndex((departure) => (departure + 1) * 60 > now);
-  const next = departures[nextIndex];
-  if (next === undefined) return;
-  const remaining = Math.ceil((next * 60 - now) / 60);
-  get('count').textContent = remaining <= 0 ? '発車時刻' : `約 ${remaining} 分`;
-  get('next').textContent = `${next >= 1440 ? '翌日 ' : ''}${formatTime(next)} 発`;
-  if (nextIndex !== lastNext) {
-    for (const [index, row] of Array.from(timeline.children).entries()) {
-      row.classList.toggle('past', index < nextIndex);
-      row.classList.toggle('up-next', index === nextIndex);
-      row.lastElementChild.textContent = index === nextIndex ? '次の発車' : '';
-    }
-    lastNext = nextIndex;
-    if (following) scrollToNext();
-  }
-}
-
-function openForm(index) {
-  editing = index;
-  const board = boards[index];
-  form.reset();
-  get('error').textContent = '';
-  get('form-title').textContent = board ? '時刻表を編集' : '時刻表を登録';
-  if (board) {
-    for (const field of ['station', 'line', 'direction']) {
-      form.elements[field].value = board[field];
-    }
-    form.elements.times.value = board.times.map((minute) => (
-      minute >= 1440 ? `${24 + Math.floor((minute - 1440) / 60)}:${formatTime(minute).slice(3)}`
-        : formatTime(minute)
-    )).join(' ');
-  }
-  dialog.showModal();
-}
-
-function save(newBoards, newSelection) {
-  try {
-    localStorage.setItem(storageKey, JSON.stringify({ boards: newBoards, selected: newSelection }));
-  } catch {
+function save(next, report = status) {
+  const result = saveSettings(storage, next);
+  if (!result.ok) {
+    report(result.error);
     return false;
   }
+  settings = next;
+  status('');
   return true;
 }
 
-form.addEventListener('submit', (event) => {
+function create(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function toggle(id, report = status) {
+  const selected = settings.selectedDirectionIds;
+  if (selected.length === MAX_DIRECTIONS && !selected.includes(id)) {
+    report('最大4方面まで表示できます');
+    return;
+  }
+  const selectedDirectionIds = selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id];
+  if (save(organizeReferences({ ...settings, selectedDirectionIds }), report)) renderColumns();
+}
+
+function renderColumns() {
+  const choices = directionsInOrder(settings);
+  columns = choices.filter(({ direction }) => settings.selectedDirectionIds.includes(direction.id));
+  get('headings').replaceChildren(create('span', '時刻', 'axis'), ...columns.map(({ station, line, direction }) => {
+    const heading = create('button');
+    const label = `${station.name} / ${line.name} / ${direction.name}`;
+    heading.setAttribute('aria-label', label);
+    heading.append(create('span', station.name), create('span', line.name),
+      create('span', direction.name), create('span', '', 'remaining'));
+    heading.onclick = () => {
+      get('detail-text').textContent = label;
+      get('details').showModal();
+    };
+    return heading;
+  }));
+  get('headings').hidden = get('view').hidden = columns.length === 0;
+  get('empty').hidden = columns.length > 0;
+  get('add').hidden = choices.length > 0;
+  get('empty-text').textContent = choices.length
+    ? '上のボタンから表示する方面を選んでください。'
+    : '時刻表を登録すると、ここに次の発車予定が表示されます。';
+  const sets = get('sets');
+  sets.replaceChildren(new Option('カスタム', ''),
+    ...settings.displaySets.map(({ name, id }) => new Option(name, id)));
+  sets.options[0].disabled = true;
+  sets.value = settings.activeSetId ?? '';
+  sets.disabled = settings.displaySets.length === 0;
+  get('choose').disabled = choices.length === 0;
+  management.refresh();
+  document.body.style.setProperty('--columns', columns.length || 1);
+  invalidate();
+}
+
+function invalidate() {
+  tables = new Map();
+  lastSecond = -1;
+  rowStamp = '';
+}
+
+function syncAnchor(date, height) {
+  if (anchorDate !== date) {
+    anchorDate = date;
+    anchor = departureTime(shiftServiceDate(date, -1), '03:00');
+    rowStamp = '';
+  }
+  if (height !== trackMinuteHeight) {
+    const previousTop = scroll.scrollTop;
+    get('track').style.height = `${3 * DAY_MS / MINUTE_MS * height}px`;
+    if (!following && trackMinuteHeight) scroll.scrollTop = previousTop / trackMinuteHeight * height;
+    trackMinuteHeight = height;
+  }
+}
+
+function minuteRow(time, height) {
+  const day = serviceDate(time);
+  if (!tables.has(day)) {
+    tables.set(day, columns.map(({ direction }) => new Set(
+      scheduledTimes(direction, day, holidays, settings.diagramOverride).map((value) => departureTime(day, value)),
+    )));
+  }
+  const clock = clockTime(time);
+  const row = create('div', '', 'minute columns');
+  row.style.height = height + 'px';
+  row.append(create('div', clock, 'axis'));
+  for (const [index, { direction }] of columns.entries()) {
+    const cell = create('div', '', 'cell');
+    if (tables.get(day)[index].has(time)) {
+      cell.dataset.time = clock;
+      cell.textContent = clock;
+      cell.style.setProperty('--band', direction.color);
+      cell.style.setProperty('--ink', contrastColor(direction.color));
+    }
+    row.append(cell);
+  }
+  return row;
+}
+
+function drawTimeline(now, date) {
+  const height = scroll.clientHeight;
+  if (!height) return;
+  const { start, minuteHeight } = timelineWindow(now, height);
+  syncAnchor(following ? date : (anchorDate ?? date), minuteHeight);
+  const top = following ? (start - anchor) / MINUTE_MS * minuteHeight : scroll.scrollTop;
+  if (following && Math.abs(scroll.scrollTop - top) >= 1) scroll.scrollTop = top;
+  const index = Math.max(0, Math.floor(top / minuteHeight));
+  const stamp = `${index}/${minuteHeight}`;
+  if (rowStamp !== stamp) {
+    const last = Math.min(index + 11, 3 * DAY_MS / MINUTE_MS);
+    const visible = [];
+    for (let minute = index; minute < last; minute++) {
+      visible.push(minuteRow(anchor + minute * MINUTE_MS, minuteHeight));
+    }
+    rows.replaceChildren(...visible);
+    rowStamp = stamp;
+  }
+  const correction = following ? scroll.scrollTop - top : 0;
+  rows.style.transform = `translateY(${index * minuteHeight + correction}px)`;
+  const nowOffset = (now - anchor) / MINUTE_MS * minuteHeight - top;
+  get('now-line').hidden = !following && (nowOffset < 0 || nowOffset >= height);
+  get('now-line').style.top = following ? '30%' : nowOffset + 'px';
+}
+
+function draw() {
+  frameId = 0;
+  if (document.hidden) return;
+  const now = Date.now();
+  const second = Math.floor(now / 1000);
+  const date = serviceDate(now);
+  if (second !== lastSecond) {
+    if (settings?.diagramOverride.mode !== 'auto' && settings?.diagramOverride.serviceDate
+      && settings.diagramOverride.serviceDate !== date) {
+      const next = { ...settings, diagramOverride: auto };
+      if (!save(next)) settings = next;
+      invalidate();
+    }
+    lastSecond = second;
+    get('clock').textContent = clockSeconds(now);
+    const override = settings?.diagramOverride ?? auto;
+    const diagram = diagramFor(date, holidays, override);
+    const select = get('diagram');
+    select.options[0].textContent = diagramFor(date, holidays, auto).mode === 'weekday' ? '平日・自動' : '土休日・自動';
+    select.value = override.mode;
+    get('coverage').textContent = diagram.covered ? '' : '・祝日データ未収録';
+    for (const [index, label] of get('headings').querySelectorAll('.remaining').entries()) {
+      label.textContent = countdown(columns[index].direction, now, holidays, override);
+    }
+  }
+  if (columns.length) drawTimeline(now, date);
+  frameId = requestAnimationFrame(draw);
+}
+
+function restart() {
+  if (frameId) cancelAnimationFrame(frameId);
+  frameId = 0;
+  if (document.hidden) return;
+  following = true;
+  get('resume').hidden = true;
+  invalidate();
+  draw();
+}
+
+function pause() {
+  if (!following) return;
+  following = false;
+  get('resume').hidden = false;
+}
+
+get('resume').onclick = restart;
+for (const event of ['wheel', 'touchmove']) scroll.addEventListener(event, pause, { passive: true });
+scroll.addEventListener('keydown', (event) => {
+  if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) pause();
+});
+document.addEventListener('visibilitychange', restart);
+window.addEventListener('pageshow', restart);
+get('diagram').onchange = (event) => {
+  const mode = event.target.value;
+  save({ ...settings, diagramOverride: mode === 'auto' ? auto : { mode, serviceDate: serviceDate(Date.now()) } });
+  invalidate();
+};
+get('sets').onchange = (event) => {
+  const set = settings.displaySets.find(({ id }) => id === event.target.value);
+  if (!set) return;
+  if (save({ ...settings, selectedDirectionIds: [...set.directionIds], activeSetId: set.id })) renderColumns();
+  else event.target.value = settings.activeSetId ?? '';
+};
+
+function showTimetable(mode) {
+  for (const day of ['weekday', 'holiday']) {
+    get(day + '-input').hidden = day !== mode;
+    get('edit-' + day).setAttribute('aria-pressed', String(day === mode));
+  }
+}
+get('edit-weekday').onclick = () => showTimetable('weekday');
+get('edit-holiday').onclick = () => showTimetable('holiday');
+
+function openDirection({ station, line, direction } = {}) {
+  directionEdit = { direction, station, line };
+  form.reset();
+  get('editor-title').textContent = direction ? '方面を編集' : '時刻表を登録';
+  for (const [field, parent] of [['station', station], ['line', line]]) {
+    form.elements[field].value = parent?.name ?? '';
+    form.elements[field].readOnly = Boolean(parent);
+  }
+  form.elements.direction.value = direction?.name ?? '';
+  form.elements.weekday.value = direction?.timetable.weekday.join('\n') ?? '';
+  form.elements.holiday.value = direction?.timetable.holiday.join('\n') ?? '';
+  form.elements.color.value = direction?.color ?? colors[directionsInOrder(settings).length % colors.length][1];
+  showTimetable('weekday');
+  originalForm = JSON.stringify([...new FormData(form)]);
+  get('form-error').textContent = '';
+  editor.showModal();
+}
+
+get('add').onclick = () => openDirection();
+get('palette').replaceChildren(...colors.map(([label, color]) => {
+  const button = create('button', label);
+  button.type = 'button';
+  button.style.background = color;
+  button.style.color = contrastColor(color);
+  button.onclick = () => { form.elements.color.value = color; };
+  return button;
+}));
+
+function closeEditor() {
+  if (originalForm !== JSON.stringify([...new FormData(form)])
+      && !window.confirm('変更を破棄しますか？')) return;
+  editor.close();
+}
+get('cancel').onclick = closeEditor;
+editor.addEventListener('cancel', (event) => {
+  event.preventDefault();
+  closeEditor();
+});
+form.onsubmit = (event) => {
   event.preventDefault();
   const fields = new FormData(form);
-  const board = Object.fromEntries(
-    ['station', 'line', 'direction'].map((field) => [field, fields.get(field).trim()]),
-  );
-  const entries = fields.get('times').trim().split(/[\s,、，]+/).filter(Boolean);
-  const validTime = /^(?:[01]?\d|2\d):[0-5]\d$/;
-  if (!board.station || !board.line || !board.direction || !entries.length
-      || entries.some((entry) => !validTime.test(entry))) {
-    get('error').textContent = '駅・路線・方面と、0:00〜29:59 の発車時刻を入力してください。';
-    return;
+  const fail = (message) => { get('form-error').textContent = message; };
+  const names = ['station', 'line', 'direction'].map((field) => fields.get(field).trim());
+  if (names.some((name) => !name)) return fail('駅・路線・方面を入力してください。');
+  const timetable = {};
+  for (const [mode, label] of [['weekday', '平日'], ['holiday', '土休日']]) {
+    try {
+      timetable[mode] = parseTimetable(fields.get(mode));
+    } catch (error) {
+      showTimetable(mode);
+      return fail(`${label} ${error.message}`);
+    }
   }
-  board.times = [...new Set(entries.map((entry) => {
-    const [hour, minute] = entry.split(':').map(Number);
-    return hour * 60 + minute;
-  }))].sort((a, b) => a - b);
-  const updated = [...boards];
-  const index = editing < 0 ? updated.length : editing;
-  updated[index] = board;
-  if (!save(updated, index)) {
-    get('error').textContent = 'このブラウザに保存できませんでした。';
-    return;
+  const next = structuredClone(settings);
+  let station = next.stations.find(({ id, name }) =>
+    directionEdit.station ? id === directionEdit.station.id : name.trim() === names[0]);
+  if (!station) {
+    station = { id: crypto.randomUUID(), name: names[0], lines: [] };
+    next.stations.push(station);
   }
-  boards = updated;
-  selected = index;
-  dialog.close();
-  showBoard();
-});
+  let line = station.lines.find(({ id, name }) =>
+    directionEdit.line ? id === directionEdit.line.id : name.trim() === names[1]);
+  if (!line) {
+    line = { id: crypto.randomUUID(), name: names[1], directions: [] };
+    station.lines.push(line);
+  }
+  const previousId = directionEdit.direction?.id;
+  if (line.directions.some(({ id, name }) => id !== previousId && name.trim() === names[2])) {
+    return fail('同じ名前の方面が登録済みです。');
+  }
+  const id = previousId ?? crypto.randomUUID();
+  const direction = { id, name: names[2], color: fields.get('color'), timetable };
+  if (previousId) {
+    line.directions[line.directions.findIndex((item) => item.id === previousId)] = direction;
+  } else {
+    line.directions.push(direction);
+    if (next.selectedDirectionIds.length < MAX_DIRECTIONS) next.selectedDirectionIds.push(id);
+  }
+  if (save(organizeReferences(next), fail)) {
+    editor.close();
+    renderColumns();
+  }
+};
 
-get('add').onclick = () => openForm(-1);
-get('edit').onclick = () => openForm(selected);
-get('cancel').onclick = () => dialog.close();
-get('boards').onchange = (event) => {
-  selected = Number(event.target.value);
-  save(boards, selected);
-  showBoard();
-};
-get('follow').onclick = () => {
-  following = true;
-  scrollToNext();
-};
-for (const event of ['wheel', 'touchmove', 'keydown', 'pointerdown']) {
-  timeline.addEventListener(event, () => { following = false; }, { passive: true });
+const management = setupManagement({
+  state: () => settings,
+  update(next, report) {
+    if (!save(next, report)) return false;
+    renderColumns();
+    return true;
+  },
+  toggle,
+  editDirection: openDirection,
+});
+if (loaded.ok) renderColumns();
+else {
+  status(loaded.error);
+  for (const id of ['add', 'diagram', 'manage', 'choose', 'sets']) get(id).disabled = true;
 }
-document.addEventListener('visibilitychange', tick);
-window.addEventListener('pageshow', tick);
-showBoard();
-setInterval(tick, 1000);
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(console.error);
-}
+restart();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.error);

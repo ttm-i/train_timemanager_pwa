@@ -1,6 +1,7 @@
-const cacheName = `train-timetable-${self.registration.scope}-v1`;
-const assets = ['./', './index.html', './style.css', './app.js', './manifest.webmanifest',
-  './icon-192.png', './icon-512.png'];
+const cacheName = `train-timetable-${self.registration.scope}-v5`;
+const assets = ['./', './index.html', './style.css?v=5', './app.js?v=5', './manifest.webmanifest?v=5',
+  './icon-192.png', './icon-512.png', './timeline.mjs', './schedule.mjs',
+  './settings.mjs', './management.mjs', './holidays.json'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(assets)));
@@ -18,8 +19,9 @@ const assetUrls = new Set(assets.map((asset) => new URL(asset, self.registration
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   if (event.request.mode === 'navigate' && assetUrls.has(event.request.url)) {
-    event.respondWith(fetch(event.request).catch(() => caches.match('./index.html')));
+    event.respondWith(caches.open(cacheName).then((cache) => cache.match('./index.html')));
   } else if (assetUrls.has(event.request.url)) {
-    event.respondWith(caches.match(event.request).then((cached) => cached ?? fetch(event.request)));
+    event.respondWith(caches.open(cacheName).then((cache) => cache.match(event.request))
+      .then((cached) => cached ?? fetch(event.request)));
   }
 });
