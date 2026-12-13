@@ -69,6 +69,18 @@ time { font-size: 1.35rem; font-weight: 650; font-variant-numeric: tabular-nums;
 #empty { padding: 12px; }
 dialog { width: min(430px, calc(100% - 24px)); max-height: 90dvh; border: 1px solid var(--edge); border-radius: 14px; background: var(--surface); color: inherit; }
 dialog::backdrop { background: #0007; }
+#settings-dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: min(42rem, 88vh);
+  height: min(42rem, 88svh);
+  overflow: hidden;
+}
+.settings-content {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  overflow-anchor: none;
+}
 dialog label { display: grid; gap: 3px; margin-top: 6px; font-size: .85rem; }
 input, textarea { width: 100%; font-size: 16px; }
 #form-error { color: var(--accent); font-size: .85rem; }

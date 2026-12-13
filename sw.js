@@ -1,5 +1,5 @@
-const cacheName = `train-timetable-${self.registration.scope}-v5`;
-const assets = ['./', './index.html', './style.css?v=5', './app.js?v=5', './manifest.webmanifest?v=5',
+const cacheName = `train-timetable-${self.registration.scope}-v6`;
+const assets = ['./', './index.html', './style.css?v=6', './app.js?v=6', './manifest.webmanifest?v=6',
   './icon-192.png', './icon-512.png', './timeline.mjs', './schedule.mjs',
   './settings.mjs', './management.mjs', './holidays.json'];
 

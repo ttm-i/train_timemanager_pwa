@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#16372c">
 <meta name="apple-mobile-web-app-title" content="マイ時刻表">
-<link rel="manifest" href="./manifest.webmanifest?v=5">
+<link rel="manifest" href="./manifest.webmanifest?v=6">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<link rel="stylesheet" href="./style.css?v=5">
+<link rel="stylesheet" href="./style.css?v=6">
 <title>マイ時刻表</title>
 </head>
 <body>
@@ -59,11 +59,17 @@
 </dialog>
 <dialog id="settings-dialog" aria-labelledby="settings-title">
   <div class="toolbar"><h2 id="settings-title">設定</h2><button id="close-settings" type="button">閉じる</button></div>
-  <p id="settings-error" role="alert" hidden></p>
-  <section><div class="toolbar"><h3>駅・路線・方面</h3><button id="new-station" type="button">駅を追加</button></div>
-  <div id="hierarchy"></div></section>
-  <section><div class="toolbar"><h3>表示セット</h3><button id="new-set" type="button">セットを追加</button></div>
-  <div id="set-list"></div></section>
+  <div class="settings-content">
+    <p id="settings-error" role="alert" hidden></p>
+    <section>
+      <div class="toolbar"><h3>駅・路線・方面</h3><button id="new-station" type="button">駅を追加</button></div>
+      <div id="hierarchy"></div>
+    </section>
+    <section>
+      <div class="toolbar"><h3>表示セット</h3><button id="new-set" type="button">セットを追加</button></div>
+      <div id="set-list"></div>
+    </section>
+  </div>
 </dialog>
 <dialog id="manage-editor">
   <form>
@@ -84,6 +90,6 @@
     <h2>方面の詳細</h2><p id="detail-text"></p><button>閉じる</button>
   </form>
 </dialog>
-<script type="module" src="./app.js?v=5"></script>
+<script type="module" src="./app.js?v=6"></script>
 </body>
 </html>
