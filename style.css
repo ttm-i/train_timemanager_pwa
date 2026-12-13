@@ -161,8 +161,43 @@ dialog .form-actions {
 .settings-content section + section { margin-top: 18px; }
 .backup-actions { display: grid; gap: 9px; }
 #backup-status:empty { display: none; }
-.quick-time-controls { display: flex; gap: 8px; }
-.quick-time-controls input { flex: 1; min-width: 0; }
-.quick-time-controls button { flex: none; }
-#quick-time-status { min-height: 1.2em; overflow-wrap: anywhere; }
-#quick-time-status.input-error { color: var(--accent); }
+#open-time-wheel { margin-top: 8px; }
+.time-wheel {
+  --wheel-row: 40px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-block: 10px;
+  text-align: center;
+}
+.time-wheel > div { position: relative; }
+.time-wheel > div::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 var(--wheel-row);
+  height: var(--wheel-row);
+  border-block: 1px solid var(--edge);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--selected) 34%, transparent);
+  pointer-events: none;
+}
+.wheel-values {
+  height: calc(3 * var(--wheel-row));
+  padding-block: var(--wheel-row);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+}
+.wheel-values::-webkit-scrollbar { display: none; }
+.wheel-values > div {
+  display: grid;
+  place-items: center;
+  height: var(--wheel-row);
+  scroll-snap-align: center;
+  cursor: pointer;
+}
+#wheel-status { min-height: 1.2em; overflow-wrap: anywhere; }
+#add-wheel-time { width: 100%; }

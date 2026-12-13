@@ -47,18 +47,6 @@ function normalizeTimeText(text) {
     String.fromCharCode(digit.charCodeAt(0) - 0xfee0)).replaceAll('：', ':');
 }
 
-export function parseSingleTime(text) {
-  let time = normalizeTimeText(text.trim());
-  if (/^\d{3,4}$/.test(time)) {
-    const digits = time.padStart(4, '0');
-    time = digits.slice(0, 2) + ':' + digits.slice(2);
-  }
-  if (!validTimetableTime(time)) {
-    throw new Error('03:00〜26:59の時刻を入力してください（例：0715、2415）。');
-  }
-  return time;
-}
-
 export function parseTimetable(text) {
   const times = new Set();
   for (const [index, line] of text.split(/\r\n?|\n/).entries()) {

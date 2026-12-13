@@ -7,9 +7,9 @@
 <meta name="theme-color" content="#11201b" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="マイ時刻表">
-<link rel="manifest" href="./manifest.webmanifest?v=9">
+<link rel="manifest" href="./manifest.webmanifest?v=10">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<link rel="stylesheet" href="./style.css?v=9">
+<link rel="stylesheet" href="./style.css?v=10">
 <title>マイ時刻表</title>
 </head>
 <body>
@@ -55,15 +55,7 @@
       <button type="button" id="edit-weekday">平日</button>
       <button type="button" id="edit-holiday">土休日</button>
     </div>
-    <div class="quick-time">
-      <label for="quick-time">発車時刻を1本ずつ追加</label>
-      <div class="quick-time-controls">
-        <input id="quick-time" name="quickTime" inputmode="numeric" enterkeyhint="next"
-          autocomplete="off" placeholder="例：0715" aria-describedby="quick-time-status">
-        <button id="add-time" type="button">追加</button>
-      </div>
-      <p class="note" id="quick-time-status" role="status"></p>
-    </div>
+    <button id="open-time-wheel" type="button">ホイールで追加</button>
     <label id="weekday-input">平日の発車時刻<textarea name="weekday" rows="2" placeholder="07:05 07:12 24:15"></textarea></label>
     <label id="holiday-input" hidden>土休日の発車時刻<textarea name="holiday" rows="2"></textarea></label>
     <p class="note">深夜の0〜2時は24〜26時で入力します。</p>
@@ -71,6 +63,18 @@
     <p id="form-error" role="alert"></p>
     <div class="toolbar form-actions"><button id="cancel" type="button">キャンセル</button><button type="submit">保存</button></div>
   </form>
+</dialog>
+<dialog id="time-wheel-dialog" aria-labelledby="time-wheel-title">
+  <div class="toolbar">
+    <h2 id="time-wheel-title">発車時刻を追加</h2>
+    <form method="dialog"><button>完了</button></form>
+  </div>
+  <div class="time-wheel">
+    <div><span id="wheel-hour-label">時</span><div id="wheel-hour" class="wheel-values" tabindex="0" role="spinbutton" aria-labelledby="wheel-hour-label"></div></div>
+    <div><span id="wheel-minute-label">分</span><div id="wheel-minute" class="wheel-values" tabindex="0" role="spinbutton" aria-labelledby="wheel-minute-label"></div></div>
+  </div>
+  <p class="note" id="wheel-status" role="status"></p>
+  <button id="add-wheel-time" type="button">追加</button>
 </dialog>
 <dialog id="settings-dialog" aria-labelledby="settings-title">
   <div class="toolbar"><h2 id="settings-title">設定</h2><button id="close-settings" type="button">閉じる</button></div>
@@ -129,6 +133,6 @@
     <h2>方面の詳細</h2><p id="detail-text"></p><button>閉じる</button>
   </form>
 </dialog>
-<script type="module" src="./app.js?v=9"></script>
+<script type="module" src="./app.js?v=10"></script>
 </body>
 </html>

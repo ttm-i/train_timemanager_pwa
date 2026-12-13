@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
-  departureTime, diagramFor, expireOverride, parseSingleTime, parseTimetable, serviceDate, shiftServiceDate,
+  departureTime, diagramFor, expireOverride, parseTimetable, serviceDate, shiftServiceDate,
 } from '../schedule.mjs';
 import {
   emptySettings, organizeReferences, readSettings, saveSettings, SETTINGS_KEY, validateSettings,
@@ -102,13 +102,4 @@ test('初回起動、設定復元、破損データの保持、保存失敗', ()
   assert.equal(map.get(SETTINGS_KEY), '{broken');
   const blocked = { setItem() { throw new Error('quota'); } };
   assert.deepEqual(saveSettings(blocked, fixture()), { ok: false, error: '端末に保存できませんでした。' });
-});
-
-test('連続入力の数字・コロン・全角と無効な時刻', () => {
-  for (const [input, expected] of [['0715', '07:15'], ['715', '07:15'], ['２４１５', '24:15'], ['２４：１５', '24:15']]) {
-    assert.equal(parseSingleTime(input), expected);
-  }
-  for (const input of ['0015', '2700', '0715 0720', '12:10:30', '0760']) {
-    assert.throws(() => parseSingleTime(input), /03:00〜26:59/);
-  }
 });
