@@ -1,4 +1,4 @@
-import { departureTime, diagramFor, MINUTE_MS, serviceDate } from './schedule.mjs?v=16';
+import { departureTime, diagramFor, MINUTE_MS, serviceDate } from './schedule.mjs?v=17';
 
 export function timelineWindow(now, height, span = 10) {
   return { start: now - span * MINUTE_MS * 0.3, minuteHeight: height / span };

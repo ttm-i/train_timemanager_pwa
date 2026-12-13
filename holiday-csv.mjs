@@ -1,4 +1,4 @@
-import { isServiceDate } from './schedule.mjs?v=16';
+import { isServiceDate } from './schedule.mjs?v=17';
 
 export const DEFAULT_HOLIDAY_SOURCE = 'https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv';
 const header = '国民の祝日・休日月日,国民の祝日・休日名称';

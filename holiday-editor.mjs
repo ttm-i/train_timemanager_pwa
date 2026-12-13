@@ -1,4 +1,4 @@
-import { calendarDate, holidayDataForYear, isServiceDate } from './schedule.mjs?v=16';
+import { calendarDate, holidayDataForYear, isServiceDate } from './schedule.mjs?v=17';
 
 export function setupHolidayEditor({ state, update, holidays }) {
   const get = (id) => document.getElementById(id);

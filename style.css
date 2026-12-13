@@ -81,7 +81,6 @@ dialog::backdrop { background: #0007; }
   overscroll-behavior-y: contain;
   overflow-anchor: none;
 }
-dialog label { display: grid; gap: 3px; margin-top: 6px; font-size: .85rem; }
 input, textarea { width: 100%; font-size: 16px; }
 #form-error { color: var(--accent); font-size: .85rem; }
 .selection { margin: 4px 0; }
@@ -92,7 +91,6 @@ dialog section { margin-top: 14px; border-top: 1px solid var(--edge); padding-to
 dialog .check { display: flex; flex-direction: row; align-items: center; min-height: 38px; }
 dialog input[type="checkbox"] { width: 20px; height: 20px; flex: none; }
 dialog input[type="color"] { width: 60px; min-height: 32px; }
-dialog fieldset { margin: 8px 0 0; border: 1px solid var(--edge); border-radius: 8px; font-size: .85rem; }
 #palette { display: flex; flex-wrap: wrap; gap: 5px; }
 #palette button { min-width: 44px; }
 #hierarchy .management-branch {
@@ -140,7 +138,16 @@ dialog {
   max-height: min(90dvh, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px));
 }
 dialog .toolbar { flex-wrap: wrap; gap: 10px; }
-dialog label { margin-top: 10px; gap: 5px; }
+dialog label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  margin-top: 10px;
+  gap: 5px;
+  font-size: .85rem;
+}
+dialog :is(h2, legend, label, button, a, p) { overflow-wrap: anywhere; }
+dialog :is(input, textarea, select, button) { min-width: 0; max-width: 100%; }
 dialog input:not([type="checkbox"], [type="color"]), dialog textarea {
   display: block;
   min-height: 44px;
@@ -150,7 +157,19 @@ dialog input:not([type="checkbox"], [type="color"]), dialog textarea {
   background: var(--surface);
 }
 dialog textarea { min-height: 68px; }
-dialog fieldset { min-width: 0; padding: 8px 10px 10px; }
+dialog fieldset {
+  min-width: 0;
+  margin: 8px 0 0;
+  padding: 8px 10px 10px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  font-size: .85rem;
+}
+dialog :is(input[type="date"], input[type="time"]) { justify-self: start; }
+dialog input[type="date"] { width: 12rem; }
+dialog input[type="time"] { width: 9rem; }
+#startup-window select { justify-self: start; width: 9rem; }
+#startup-window .note { margin-top: 8px; }
 dialog .form-actions {
   justify-content: flex-end;
   border-top: 1px solid var(--edge);
@@ -204,7 +223,6 @@ dialog .form-actions {
 #wheel-range-controls { margin-top: 8px; }
 .interval-field { display: flex; align-items: center; gap: 8px; }
 #time-wheel-dialog #wheel-interval { width: 6em; }
-.startup-fields input { min-width: 0; max-width: 100%; }
 #holiday-dialog .backup-actions { margin-top: 12px; }
 #open-holiday-source { color: inherit; }
 #holiday-status:empty { display: none; }
@@ -212,10 +230,3 @@ dialog .form-actions {
 #holiday-list strong { font-size: .9rem; }
 .holiday-row-actions { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
 .holiday-row-actions button { font-size: .8rem; }
-#holiday-entry label { min-width: 0; }
-#holiday-entry input[type="date"] {
-  width: 12rem;
-  min-width: 0;
-  max-width: 100%;
-  justify-self: start;
-}
