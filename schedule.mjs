@@ -3,6 +3,10 @@ export const MINUTE_MS = 60_000;
 const JST_OFFSET = 9 * 60 * MINUTE_MS;
 const SERVICE_START = 3 * 60 * MINUTE_MS;
 
+export function calendarDate(now) {
+  return new Date(now + JST_OFFSET).toISOString().slice(0, 10);
+}
+
 export function serviceDate(now) {
   return new Date(now + JST_OFFSET - SERVICE_START).toISOString().slice(0, 10);
 }
@@ -24,9 +28,11 @@ export function shiftServiceDate(date, days) {
 
 export function diagramFor(date, holidays, override) {
   const year = Number(date.slice(0, 4));
-  const covered = year >= holidays.firstYear && year <= holidays.lastYear;
+  const imported = holidays.imported;
+  const data = imported && year >= imported.firstYear && year <= imported.lastYear ? imported : holidays;
+  const covered = year >= data.firstYear && year <= data.lastYear;
   const day = new Date(date + 'T00:00:00Z').getUTCDay();
-  const automatic = day === 0 || day === 6 || (covered && Object.hasOwn(holidays.dates, date))
+  const automatic = day === 0 || day === 6 || (covered && Object.hasOwn(data.dates, date))
     ? 'holiday' : 'weekday';
   const manual = override.mode !== 'auto' && override.serviceDate === date;
   return { mode: manual ? override.mode : automatic, manual, covered };

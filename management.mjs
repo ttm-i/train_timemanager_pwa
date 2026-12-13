@@ -64,6 +64,7 @@ export function setupManagement({ state, update, toggle, editDirection }) {
     get('startup-window').hidden = !sets;
     form.elements.startupStart.value = item?.startupWindow?.start ?? '';
     form.elements.startupEnd.value = item?.startupWindow?.end ?? '';
+    form.elements.startupDays.value = item?.startupWindow?.days ?? 'both';
     get('set-checkboxes').replaceChildren();
     if (sets) {
       const initial = item?.directionIds ?? state().selectedDirectionIds;
@@ -115,7 +116,7 @@ export function setupManagement({ state, update, toggle, editDirection }) {
       if (!directionIds.length || directionIds.length > MAX_DIRECTIONS) return fail('1〜4方面を選んでください。');
       const start = fields.get('startupStart');
       const end = fields.get('startupEnd');
-      const startupWindow = start || end ? { start, end } : null;
+      const startupWindow = start || end ? { start, end, days: fields.get('startupDays') } : null;
       if (startupWindow && !validStartupWindow(startupWindow)) {
         return fail('開始・終了の両方に異なる時刻を入力してください。');
       }

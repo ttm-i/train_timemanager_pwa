@@ -1,8 +1,9 @@
+import { setupHolidayImport } from './holiday-csv.mjs';
 import { setupTimeWheel } from './time-wheel.mjs';
 import { setupBackup } from './backup.mjs';
 import { watchForUpdates } from './updates.mjs';
 import { setupManagement } from './management.mjs';
-import { DAY_MS, MINUTE_MS, departureTime, diagramFor, parseTimetable, serviceDate, shiftServiceDate } from './schedule.mjs';
+import { DAY_MS, MINUTE_MS, calendarDate, departureTime, diagramFor, parseTimetable, serviceDate, shiftServiceDate } from './schedule.mjs';
 import { DEFAULT_TIMELINE_SPAN, MAX_DIRECTIONS, startupSet, directionsInOrder, organizeReferences, readSettings, saveSettings } from './settings.mjs';
 import { clockSeconds, clockTime, contrastColor, countdown, scheduledTimes, timelineWindow } from './timeline.mjs';
 
@@ -13,7 +14,7 @@ const editor = get('editor');
 const form = editor.querySelector('form');
 const colors = [['緑', '#296c55'], ['青', '#29658b'], ['紫', '#7d4c98'], ['茶', '#a34f2f']];
 const auto = { mode: 'auto', serviceDate: null };
-const holidays = await fetch('./holidays.json').then((response) => {
+const bundledHolidays = await fetch('./holidays.json').then((response) => {
   if (!response.ok) throw new Error('祝日データを読み込めませんでした。');
   return response.json();
 }).catch(() => ({ firstYear: 1, lastYear: 0, dates: {} }));
@@ -25,6 +26,7 @@ try {
 }
 const loaded = readSettings(storage);
 let settings = loaded.settings;
+const holidays = { ...bundledHolidays, imported: settings?.importedHolidays };
 let columns = [];
 let following = true;
 let anchorDate;
@@ -47,6 +49,10 @@ function save(next, report = status) {
   if (!result.ok) {
     report(result.error);
     return false;
+  }
+  if (settings?.importedHolidays !== next.importedHolidays) {
+    holidays.imported = next.importedHolidays;
+    invalidate();
   }
   settings = next;
   status('');
@@ -363,8 +369,11 @@ setupBackup({
     return true;
   },
 });
+setupHolidayImport({ state: () => settings, update: save });
 if (loaded.ok) {
-  const initialSet = startupSet(settings, clockTime(Date.now()));
+  const now = Date.now();
+  const dayType = diagramFor(calendarDate(now), holidays, auto).mode;
+  const initialSet = startupSet(settings, clockTime(now), dayType);
   if (initialSet) {
     settings = { ...settings, selectedDirectionIds: [...initialSet.directionIds], activeSetId: initialSet.id };
   }

@@ -7,9 +7,9 @@
 <meta name="theme-color" content="#11201b" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="マイ時刻表">
-<link rel="manifest" href="./manifest.webmanifest?v=12">
+<link rel="manifest" href="./manifest.webmanifest?v=13">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<link rel="stylesheet" href="./style.css?v=12">
+<link rel="stylesheet" href="./style.css?v=13">
 <title>マイ時刻表</title>
 </head>
 <body>
@@ -112,9 +112,31 @@
       </select>
     </section>
     <section>
+      <div class="toolbar"><h3>祝日</h3><button id="open-holidays" type="button">祝日データ</button></div>
+    </section>
+    <section>
       <div class="toolbar"><h3>データ</h3><button id="open-backup" type="button">バックアップ</button></div>
     </section>
   </div>
+</dialog>
+<dialog id="holiday-dialog" aria-labelledby="holiday-title">
+  <div class="toolbar">
+    <h2 id="holiday-title">祝日データ</h2>
+    <form method="dialog"><button>閉じる</button></form>
+  </div>
+  <p id="holiday-coverage"></p>
+  <form id="holiday-source-form">
+    <label>取得元URL<input id="holiday-source" type="url" inputmode="url" required></label>
+    <div class="toolbar form-actions">
+      <a id="open-holiday-source" href="#" target="_blank" rel="noopener noreferrer">ブラウザで開く</a>
+      <button>URLを保存</button>
+    </div>
+  </form>
+  <div class="backup-actions">
+    <button id="import-holiday-file" type="button">祝日CSVを取り込む</button>
+    <input id="holiday-file" type="file" accept=".csv,text/csv" hidden>
+  </div>
+  <p id="holiday-status" role="status"></p>
 </dialog>
 <dialog id="backup-dialog" aria-labelledby="backup-title">
   <div class="toolbar">
@@ -148,7 +170,14 @@
         <label>開始<input name="startupStart" type="time"></label>
         <label>終了<input name="startupEnd" type="time"></label>
       </div>
-      <p class="note">日本時間。両方空欄なら指定なし。時間帯が重なる場合は設定一覧の上のセットを優先します。</p>
+      <label>対象の日
+        <select name="startupDays">
+          <option value="both">両方</option>
+          <option value="weekday">平日</option>
+          <option value="holiday">土日祝</option>
+        </select>
+      </label>
+      <p class="note">日本時間。開始・終了が両方空欄なら指定なし。時間帯が重なる場合は設定一覧の上のセットを優先します。</p>
     </fieldset>
     <p id="manage-error" role="alert"></p>
     <div class="toolbar form-actions"><button id="cancel-manage" type="button">キャンセル</button><button>保存</button></div>
@@ -164,6 +193,6 @@
     <h2>方面の詳細</h2><p id="detail-text"></p><button>閉じる</button>
   </form>
 </dialog>
-<script type="module" src="./app.js?v=12"></script>
+<script type="module" src="./app.js?v=13"></script>
 </body>
 </html>
