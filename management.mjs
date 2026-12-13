@@ -1,4 +1,4 @@
-import { directionsInOrder, MAX_DIRECTIONS, organizeReferences, validStartupWindow } from './settings.mjs?v=17';
+import { directionsInOrder, MAX_DIRECTIONS, organizeReferences, validStartupWindow } from './settings.mjs?v=18';
 
 const get = (id) => document.getElementById(id);
 const dialog = get('settings-dialog');

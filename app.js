@@ -1,12 +1,12 @@
-import { setupHolidayEditor } from './holiday-editor.mjs?v=17';
-import { setupHolidayImport } from './holiday-csv.mjs?v=17';
-import { setupTimeWheel } from './time-wheel.mjs?v=17';
-import { setupBackup } from './backup.mjs?v=17';
-import { watchForUpdates } from './updates.mjs?v=17';
-import { setupManagement } from './management.mjs?v=17';
-import { DAY_MS, MINUTE_MS, calendarDate, departureTime, diagramFor, parseTimetable, serviceDate, shiftServiceDate } from './schedule.mjs?v=17';
-import { DEFAULT_TIMELINE_SPAN, MAX_DIRECTIONS, startupSet, directionsInOrder, organizeReferences, readSettings, saveSettings } from './settings.mjs?v=17';
-import { clockSeconds, clockTime, contrastColor, countdown, scheduledTimes, timelineWindow } from './timeline.mjs?v=17';
+import { setupHolidayEditor } from './holiday-editor.mjs?v=18';
+import { setupHolidayImport } from './holiday-csv.mjs?v=18';
+import { setupTimeWheel } from './time-wheel.mjs?v=18';
+import { setupBackup } from './backup.mjs?v=18';
+import { watchForUpdates } from './updates.mjs?v=18';
+import { setupManagement } from './management.mjs?v=18';
+import { DAY_MS, MINUTE_MS, calendarDate, departureTime, diagramFor, parseTimetable, serviceDate, shiftServiceDate } from './schedule.mjs?v=18';
+import { DEFAULT_TIMELINE_SPAN, MAX_DIRECTIONS, startupSet, directionsInOrder, organizeReferences, readSettings, saveSettings } from './settings.mjs?v=18';
+import { clockSeconds, clockTime, contrastColor, countdown, scheduledTimes, timelineWindow } from './timeline.mjs?v=18';
 
 const get = (id) => document.getElementById(id);
 const scroll = get('scroll');
@@ -15,7 +15,7 @@ const editor = get('editor');
 const form = editor.querySelector('form');
 const colors = [['緑', '#296c55'], ['青', '#29658b'], ['紫', '#7d4c98'], ['茶', '#a34f2f']];
 const auto = { mode: 'auto', serviceDate: null };
-const bundledHolidays = await fetch('./holidays.json?v=17').then((response) => {
+const bundledHolidays = await fetch('./holidays.json?v=18').then((response) => {
   if (!response.ok) throw new Error('祝日データを読み込めませんでした。');
   return response.json();
 }).catch(() => ({ firstYear: 1, lastYear: 0, dates: {} }));
@@ -362,6 +362,7 @@ const management = setupManagement({
   editDirection: openDirection,
 });
 setupBackup({
+  storage,
   state: () => settings,
   replace(next, report) {
     if (!save(next, report)) return false;
