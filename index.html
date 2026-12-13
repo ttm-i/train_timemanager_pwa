@@ -7,9 +7,9 @@
 <meta name="theme-color" content="#11201b" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="マイ時刻表">
-<link rel="manifest" href="./manifest.webmanifest?v=10">
+<link rel="manifest" href="./manifest.webmanifest?v=11">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<link rel="stylesheet" href="./style.css?v=10">
+<link rel="stylesheet" href="./style.css?v=11">
 <title>マイ時刻表</title>
 </head>
 <body>
@@ -68,6 +68,21 @@
   <div class="toolbar">
     <h2 id="time-wheel-title">発車時刻を追加</h2>
     <form method="dialog"><button>完了</button></form>
+  </div>
+  <div class="toolbar timetable-tabs" aria-label="追加方法">
+    <button id="wheel-single" type="button" aria-pressed="true">1本ずつ</button>
+    <button id="wheel-range" type="button" aria-pressed="false">間隔指定</button>
+  </div>
+  <div id="wheel-range-controls" hidden>
+    <div class="toolbar timetable-tabs" aria-label="ホイールで変更する時刻">
+      <button id="wheel-start" type="button" aria-pressed="true"></button>
+      <button id="wheel-end" type="button" aria-pressed="false"></button>
+    </div>
+    <label for="wheel-interval">何分おきに追加するか</label>
+    <div class="interval-field">
+      <input id="wheel-interval" type="text" inputmode="numeric" value="10" autocomplete="off">
+      <span>分おき</span>
+    </div>
   </div>
   <div class="time-wheel">
     <div><span id="wheel-hour-label">時</span><div id="wheel-hour" class="wheel-values" tabindex="0" role="spinbutton" aria-labelledby="wheel-hour-label"></div></div>
@@ -133,6 +148,6 @@
     <h2>方面の詳細</h2><p id="detail-text"></p><button>閉じる</button>
   </form>
 </dialog>
-<script type="module" src="./app.js?v=10"></script>
+<script type="module" src="./app.js?v=11"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
-  departureTime, diagramFor, expireOverride, parseTimetable, serviceDate, shiftServiceDate,
+  departureTime, diagramFor, expireOverride, parseTimetable, serviceDate, shiftServiceDate, timesAtInterval,
 } from '../schedule.mjs';
 import {
   emptySettings, organizeReferences, readSettings, saveSettings, SETTINGS_KEY, validateSettings,
@@ -102,4 +102,15 @@ test('初回起動、設定復元、破損データの保持、保存失敗', ()
   assert.equal(map.get(SETTINGS_KEY), '{broken');
   const blocked = { setItem() { throw new Error('quota'); } };
   assert.deepEqual(saveSettings(blocked, fixture()), { ok: false, error: '端末に保存できませんでした。' });
+});
+
+test('間隔指定は開始を含み、終了を超えず、深夜の24時台も扱う', () => {
+  assert.deepEqual(timesAtInterval('23:50', '24:12', '１０'), ['23:50', '24:00', '24:10']);
+  assert.deepEqual(timesAtInterval('07:00', '07:20', '10'), ['07:00', '07:10', '07:20']);
+  assert.deepEqual(timesAtInterval('07:00', '07:00', '1'), ['07:00']);
+  assert.throws(() => timesAtInterval('07:00', '06:00', '10'), /終了時刻/);
+  assert.throws(() => timesAtInterval('07:00', '27:00', '10'), /03:00/);
+  for (const invalid of ['', '0', '2.5', '-1', '1e2']) {
+    assert.throws(() => timesAtInterval('07:00', '08:00', invalid), /整数/);
+  }
 });

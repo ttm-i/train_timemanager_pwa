@@ -60,3 +60,27 @@ export function parseTimetable(text) {
   }
   return [...times].sort();
 }
+
+export function timesAtInterval(start, end, intervalText) {
+  if (!validTimetableTime(start) || !validTimetableTime(end)) {
+    throw new Error('開始・終了時刻は03:00〜26:59で指定してください。');
+  }
+  const wholeMinutes = normalizeTimeText(intervalText.trim());
+  const interval = Number(wholeMinutes);
+  if (!/^\d+$/.test(wholeMinutes) || !Number.isSafeInteger(interval) || interval < 1) {
+    throw new Error('間隔は1分以上の整数で入力してください。');
+  }
+  const toMinutes = (time) => {
+    const [hour, minute] = time.split(':').map(Number);
+    return hour * 60 + minute;
+  };
+  const first = toMinutes(start);
+  const last = toMinutes(end);
+  if (last < first) throw new Error('終了時刻は開始時刻以降にしてください。');
+  const pad = (value) => String(value).padStart(2, '0');
+  const times = [];
+  for (let minute = first; minute <= last; minute += interval) {
+    times.push(pad(Math.floor(minute / 60)) + ':' + pad(minute % 60));
+  }
+  return times;
+}

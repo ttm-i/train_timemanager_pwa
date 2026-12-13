@@ -201,3 +201,6 @@ dialog .form-actions {
 }
 #wheel-status { min-height: 1.2em; overflow-wrap: anywhere; }
 #add-wheel-time { width: 100%; }
+#wheel-range-controls { margin-top: 8px; }
+.interval-field { display: flex; align-items: center; gap: 8px; }
+#time-wheel-dialog #wheel-interval { width: 6em; }
