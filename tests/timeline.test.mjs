@@ -35,3 +35,12 @@ test('発車セルの色に応じた文字色', () => {
   assert.equal(contrastColor('#FFFFFF'), '#000');
   assert.equal(contrastColor('#000000'), '#fff');
 });
+
+test('表示高さを変えても現在線はタイムラインの30%にある', () => {
+  const now = at('2026-12-11T12:14:25');
+  for (const span of [7, 10, 15]) {
+    const { start, minuteHeight } = timelineWindow(now, 420, span);
+    assert.equal(minuteHeight, 420 / span);
+    assert.ok(Math.abs((now - start) / 60_000 * minuteHeight - 126) < 0.001);
+  }
+});

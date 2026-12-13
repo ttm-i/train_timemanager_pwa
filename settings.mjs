@@ -3,6 +3,23 @@ import { expireOverride, isServiceDate, validTimetableTime } from './schedule.mj
 export const SETTINGS_KEY = 'train_timemanager.settings';
 export const MAX_DIRECTIONS = 4;
 
+export const TIMELINE_SPANS = [15, 10, 7];
+export const DEFAULT_TIMELINE_SPAN = 10;
+
+export function validStartupWindow(window) {
+  const clock = /^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/;
+  return record(window) && typeof window.start === 'string' && typeof window.end === 'string'
+    && clock.test(window.start) && clock.test(window.end) && window.start !== window.end;
+}
+
+export function startupSet(settings, time) {
+  return settings.displaySets.find(({ startupWindow }) => {
+    if (!startupWindow) return false;
+    const { start, end } = startupWindow;
+    return start < end ? start <= time && time < end : start <= time || time < end;
+  });
+}
+
 export function emptySettings() {
   return {
     schemaVersion: 1,
@@ -87,7 +104,12 @@ export function validateSettings(data) {
       && selection.every((id) => directionIds.has(id)), '表示方面の指定が不正です。');
   }
 
-  readItems(data.displaySets, '表示セット', (set) => checkSelection(set.directionIds, 1), false);
+  readItems(data.displaySets, '表示セット', (set) => {
+    checkSelection(set.directionIds, 1);
+    requireValid(set.startupWindow == null || validStartupWindow(set.startupWindow), '起動時の時間帯が不正です。');
+  }, false);
+  requireValid(data.timelineSpan === undefined || TIMELINE_SPANS.includes(data.timelineSpan),
+    '時間軸の表示高さが不正です。');
   checkSelection(data.selectedDirectionIds, 0);
   requireValid(data.activeSetId === null || data.displaySets.some((set) =>
     set.id === data.activeSetId && sameSelection(set.directionIds, data.selectedDirectionIds)),

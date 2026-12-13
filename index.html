@@ -7,9 +7,9 @@
 <meta name="theme-color" content="#11201b" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="マイ時刻表">
-<link rel="manifest" href="./manifest.webmanifest?v=11">
+<link rel="manifest" href="./manifest.webmanifest?v=12">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<link rel="stylesheet" href="./style.css?v=11">
+<link rel="stylesheet" href="./style.css?v=12">
 <title>マイ時刻表</title>
 </head>
 <body>
@@ -104,6 +104,14 @@
       <div id="set-list"></div>
     </section>
     <section>
+      <label for="timeline-span">1分あたりの表示高さ</label>
+      <select id="timeline-span">
+        <option value="15">低め（約15分表示）</option>
+        <option value="10">標準（約10分表示）</option>
+        <option value="7">高め（約7分表示）</option>
+      </select>
+    </section>
+    <section>
       <div class="toolbar"><h3>データ</h3><button id="open-backup" type="button">バックアップ</button></div>
     </section>
   </div>
@@ -134,6 +142,14 @@
     <h2 id="manage-title"></h2>
     <label>名前<input name="name" required></label>
     <fieldset id="set-options" hidden><legend>表示する方面（1〜4）</legend><div id="set-checkboxes"></div></fieldset>
+    <fieldset id="startup-window" hidden>
+      <legend>起動時にこのセットを表示</legend>
+      <div class="startup-fields">
+        <label>開始<input name="startupStart" type="time"></label>
+        <label>終了<input name="startupEnd" type="time"></label>
+      </div>
+      <p class="note">日本時間。両方空欄なら指定なし。時間帯が重なる場合は設定一覧の上のセットを優先します。</p>
+    </fieldset>
     <p id="manage-error" role="alert"></p>
     <div class="toolbar form-actions"><button id="cancel-manage" type="button">キャンセル</button><button>保存</button></div>
   </form>
@@ -148,6 +164,6 @@
     <h2>方面の詳細</h2><p id="detail-text"></p><button>閉じる</button>
   </form>
 </dialog>
-<script type="module" src="./app.js?v=11"></script>
+<script type="module" src="./app.js?v=12"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@ import { setupBackup } from './backup.mjs';
 import { watchForUpdates } from './updates.mjs';
 import { setupManagement } from './management.mjs';
 import { DAY_MS, MINUTE_MS, departureTime, diagramFor, parseTimetable, serviceDate, shiftServiceDate } from './schedule.mjs';
-import { MAX_DIRECTIONS, directionsInOrder, organizeReferences, readSettings, saveSettings } from './settings.mjs';
+import { DEFAULT_TIMELINE_SPAN, MAX_DIRECTIONS, startupSet, directionsInOrder, organizeReferences, readSettings, saveSettings } from './settings.mjs';
 import { clockSeconds, clockTime, contrastColor, countdown, scheduledTimes, timelineWindow } from './timeline.mjs';
 
 const get = (id) => document.getElementById(id);
@@ -91,6 +91,7 @@ function renderColumns() {
   get('empty-text').textContent = choices.length
     ? '上のボタンから表示する方面を選んでください。'
     : '時刻表を登録すると、ここに次の発車予定が表示されます。';
+  get('timeline-span').value = String(settings.timelineSpan ?? DEFAULT_TIMELINE_SPAN);
   const sets = get('sets');
   sets.replaceChildren(new Option('カスタム', ''),
     ...settings.displaySets.map(({ name, id }) => new Option(name, id)));
@@ -150,14 +151,15 @@ function minuteRow(time, height) {
 function drawTimeline(now, date) {
   const height = scroll.clientHeight;
   if (!height) return;
-  const { start, minuteHeight } = timelineWindow(now, height);
+  const span = settings.timelineSpan ?? DEFAULT_TIMELINE_SPAN;
+  const { start, minuteHeight } = timelineWindow(now, height, span);
   syncAnchor(following ? date : (anchorDate ?? date), minuteHeight);
   const top = following ? (start - anchor) / MINUTE_MS * minuteHeight : scroll.scrollTop;
   if (following && Math.abs(scroll.scrollTop - top) >= 1) scroll.scrollTop = top;
   const index = Math.max(0, Math.floor(top / minuteHeight));
   const stamp = `${index}/${minuteHeight}`;
   if (rowStamp !== stamp) {
-    const last = Math.min(index + 11, 3 * DAY_MS / MINUTE_MS);
+    const last = Math.min(index + span + 1, 3 * DAY_MS / MINUTE_MS);
     const visible = [];
     for (let minute = index; minute < last; minute++) {
       visible.push(minuteRow(anchor + minute * MINUTE_MS, minuteHeight));
@@ -228,6 +230,11 @@ get('diagram').onchange = (event) => {
   const mode = event.target.value;
   save({ ...settings, diagramOverride: mode === 'auto' ? auto : { mode, serviceDate: serviceDate(Date.now()) } });
   invalidate();
+};
+get('timeline-span').onchange = (event) => {
+  if (!save({ ...settings, timelineSpan: Number(event.target.value) })) {
+    event.target.value = String(settings.timelineSpan ?? DEFAULT_TIMELINE_SPAN);
+  }
 };
 get('sets').onchange = (event) => {
   const set = settings.displaySets.find(({ id }) => id === event.target.value);
@@ -356,8 +363,13 @@ setupBackup({
     return true;
   },
 });
-if (loaded.ok) renderColumns();
-else {
+if (loaded.ok) {
+  const initialSet = startupSet(settings, clockTime(Date.now()));
+  if (initialSet) {
+    settings = { ...settings, selectedDirectionIds: [...initialSet.directionIds], activeSetId: initialSet.id };
+  }
+  renderColumns();
+} else {
   status(loaded.error);
   get('recover').hidden = false;
   get('add').hidden = true;

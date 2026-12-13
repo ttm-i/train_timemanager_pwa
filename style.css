@@ -204,3 +204,6 @@ dialog .form-actions {
 #wheel-range-controls { margin-top: 8px; }
 .interval-field { display: flex; align-items: center; gap: 8px; }
 #time-wheel-dialog #wheel-interval { width: 6em; }
+.startup-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.startup-fields input { min-width: 0; }
+#timeline-span { margin-top: 5px; max-width: 100%; }

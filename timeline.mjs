@@ -1,10 +1,7 @@
 import { departureTime, diagramFor, MINUTE_MS, serviceDate } from './schedule.mjs';
 
-export const WINDOW_MS = 10 * MINUTE_MS;
-export const HISTORY_MS = 3 * MINUTE_MS;
-
-export function timelineWindow(now, height) {
-  return { start: now - HISTORY_MS, minuteHeight: height / 10 };
+export function timelineWindow(now, height, span = 10) {
+  return { start: now - span * MINUTE_MS * 0.3, minuteHeight: height / span };
 }
 
 export function scheduledTimes(direction, date, holidays, override) {

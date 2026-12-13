@@ -5,7 +5,7 @@ import {
   departureTime, diagramFor, expireOverride, parseTimetable, serviceDate, shiftServiceDate, timesAtInterval,
 } from '../schedule.mjs';
 import {
-  emptySettings, organizeReferences, readSettings, saveSettings, SETTINGS_KEY, validateSettings,
+  emptySettings, organizeReferences, readSettings, saveSettings, SETTINGS_KEY, startupSet, validateSettings,
 } from '../settings.mjs';
 
 const holidays = JSON.parse(readFileSync(new URL('../holidays.json', import.meta.url), 'utf8'));
@@ -113,4 +113,18 @@ test('間隔指定は開始を含み、終了を超えず、深夜の24時台も
   for (const invalid of ['', '0', '2.5', '-1', '1e2']) {
     assert.throws(() => timesAtInterval('07:00', '08:00', invalid), /整数/);
   }
+});
+
+test('起動時のセットは開始を含み、終了を含まず、日付またぎと優先順を扱う', () => {
+  const morning = { id: 'morning', startupWindow: { start: '07:00', end: '09:00' } };
+  const night = { id: 'night', startupWindow: { start: '23:00', end: '01:00' } };
+  const overlap = { id: 'overlap', startupWindow: { start: '08:00', end: '10:00' } };
+  const settings = { displaySets: [morning, night, overlap] };
+  for (const [time, expected] of [['06:59', undefined], ['07:00', morning], ['08:00', morning],
+    ['09:00', overlap], ['23:30', night], ['00:30', night], ['01:00', undefined]]) {
+    assert.equal(startupSet(settings, time), expected);
+  }
+  const invalid = fixture();
+  invalid.displaySets[0].startupWindow = { start: '07:00', end: '07:00' };
+  assert.throws(() => validateSettings(invalid), /時間帯/);
 });

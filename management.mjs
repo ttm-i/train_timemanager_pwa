@@ -1,4 +1,4 @@
-import { directionsInOrder, MAX_DIRECTIONS, organizeReferences } from './settings.mjs';
+import { directionsInOrder, MAX_DIRECTIONS, organizeReferences, validStartupWindow } from './settings.mjs';
 
 const get = (id) => document.getElementById(id);
 const dialog = get('settings-dialog');
@@ -61,6 +61,9 @@ export function setupManagement({ state, update, toggle, editDirection }) {
     const sets = context.type === 'セット';
     get('manage-title').textContent = `${context.type}を${item ? '編集' : '追加'}`;
     get('set-options').hidden = !sets;
+    get('startup-window').hidden = !sets;
+    form.elements.startupStart.value = item?.startupWindow?.start ?? '';
+    form.elements.startupEnd.value = item?.startupWindow?.end ?? '';
     get('set-checkboxes').replaceChildren();
     if (sets) {
       const initial = item?.directionIds ?? state().selectedDirectionIds;
@@ -110,7 +113,13 @@ export function setupManagement({ state, update, toggle, editDirection }) {
     if (editing.type === 'セット') {
       const directionIds = fields.getAll('directionIds');
       if (!directionIds.length || directionIds.length > MAX_DIRECTIONS) return fail('1〜4方面を選んでください。');
-      item = { ...item, directionIds };
+      const start = fields.get('startupStart');
+      const end = fields.get('startupEnd');
+      const startupWindow = start || end ? { start, end } : null;
+      if (startupWindow && !validStartupWindow(startupWindow)) {
+        return fail('開始・終了の両方に異なる時刻を入力してください。');
+      }
+      item = { ...item, directionIds, startupWindow };
     } else {
       if (list.some((other) => other.id !== item.id && other.name.trim() === name)) {
         return fail(`同じ名前の${editing.type}が登録済みです。`);
