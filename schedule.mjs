@@ -42,11 +42,27 @@ export function validTimetableTime(value) {
   return typeof value === 'string' && /^(?:0[3-9]|1[0-9]|2[0-6]):[0-5][0-9]$/.test(value);
 }
 
+function normalizeTimeText(text) {
+  return text.replace(/[０-９]/g, (digit) =>
+    String.fromCharCode(digit.charCodeAt(0) - 0xfee0)).replaceAll('：', ':');
+}
+
+export function parseSingleTime(text) {
+  let time = normalizeTimeText(text.trim());
+  if (/^\d{3,4}$/.test(time)) {
+    const digits = time.padStart(4, '0');
+    time = digits.slice(0, 2) + ':' + digits.slice(2);
+  }
+  if (!validTimetableTime(time)) {
+    throw new Error('03:00〜26:59の時刻を入力してください（例：0715、2415）。');
+  }
+  return time;
+}
+
 export function parseTimetable(text) {
   const times = new Set();
   for (const [index, line] of text.split(/\r\n?|\n/).entries()) {
-    const normalized = line.replace(/[０-９]/g, (digit) =>
-      String.fromCharCode(digit.charCodeAt(0) - 0xfee0)).replaceAll('：', ':');
+    const normalized = normalizeTimeText(line);
     for (const value of normalized.split(/[\s,、，]+/).filter(Boolean)) {
       if (!validTimetableTime(value)) {
         throw new Error(`${index + 1}行目「${value}」は無効です。03:00〜26:59のHH:mmで入力してください。`);

@@ -7,9 +7,9 @@
 <meta name="theme-color" content="#11201b" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="マイ時刻表">
-<link rel="manifest" href="./manifest.webmanifest?v=8">
+<link rel="manifest" href="./manifest.webmanifest?v=9">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<link rel="stylesheet" href="./style.css?v=8">
+<link rel="stylesheet" href="./style.css?v=9">
 <title>マイ時刻表</title>
 </head>
 <body>
@@ -54,6 +54,15 @@
     <div class="toolbar timetable-tabs" aria-label="編集するダイヤ">
       <button type="button" id="edit-weekday">平日</button>
       <button type="button" id="edit-holiday">土休日</button>
+    </div>
+    <div class="quick-time">
+      <label for="quick-time">発車時刻を1本ずつ追加</label>
+      <div class="quick-time-controls">
+        <input id="quick-time" name="quickTime" inputmode="numeric" enterkeyhint="next"
+          autocomplete="off" placeholder="例：0715" aria-describedby="quick-time-status">
+        <button id="add-time" type="button">追加</button>
+      </div>
+      <p class="note" id="quick-time-status" role="status"></p>
     </div>
     <label id="weekday-input">平日の発車時刻<textarea name="weekday" rows="2" placeholder="07:05 07:12 24:15"></textarea></label>
     <label id="holiday-input" hidden>土休日の発車時刻<textarea name="holiday" rows="2"></textarea></label>
@@ -120,6 +129,6 @@
     <h2>方面の詳細</h2><p id="detail-text"></p><button>閉じる</button>
   </form>
 </dialog>
-<script type="module" src="./app.js?v=8"></script>
+<script type="module" src="./app.js?v=9"></script>
 </body>
 </html>

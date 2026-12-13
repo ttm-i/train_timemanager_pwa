@@ -1,7 +1,7 @@
 import { setupBackup } from './backup.mjs';
 import { watchForUpdates } from './updates.mjs';
 import { setupManagement } from './management.mjs';
-import { DAY_MS, MINUTE_MS, departureTime, diagramFor, parseTimetable, serviceDate, shiftServiceDate } from './schedule.mjs';
+import { DAY_MS, MINUTE_MS, departureTime, diagramFor, parseSingleTime, parseTimetable, serviceDate, shiftServiceDate } from './schedule.mjs';
 import { MAX_DIRECTIONS, directionsInOrder, organizeReferences, readSettings, saveSettings } from './settings.mjs';
 import { clockSeconds, clockTime, contrastColor, countdown, scheduledTimes, timelineWindow } from './timeline.mjs';
 
@@ -235,14 +235,64 @@ get('sets').onchange = (event) => {
   else event.target.value = settings.activeSetId ?? '';
 };
 
+const quickTime = get('quick-time');
+let timetableMode;
+
+function quickMessage(message, invalid = false) {
+  const status = get('quick-time-status');
+  status.textContent = message;
+  status.classList.toggle('input-error', invalid);
+  if (invalid) quickTime.setAttribute('aria-invalid', 'true');
+  else quickTime.removeAttribute('aria-invalid');
+}
+
+function addPendingTime() {
+  if (!quickTime.value.trim()) return true;
+  const field = form.elements[timetableMode];
+  try {
+    const time = parseSingleTime(quickTime.value);
+    const times = parseTimetable(field.value);
+    if (times.includes(time)) {
+      quickMessage(`${time} は追加済みです。`);
+    } else {
+      field.value = [...times, time].sort().join('\n');
+      quickMessage(`${time} を追加しました。`);
+    }
+    quickTime.value = '';
+    return true;
+  } catch (error) {
+    quickMessage(error.message, true);
+    quickTime.focus();
+    return false;
+  }
+}
+
+function addTimeAndContinue() {
+  if (quickTime.value.trim()) addPendingTime();
+  quickTime.focus();
+}
+
+get('add-time').onclick = addTimeAndContinue;
+quickTime.addEventListener('input', () => quickMessage(''));
+quickTime.addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter' || event.isComposing) return;
+  event.preventDefault();
+  addTimeAndContinue();
+});
+
 function showTimetable(mode) {
+  timetableMode = mode;
+  quickMessage('');
   for (const day of ['weekday', 'holiday']) {
     get(day + '-input').hidden = day !== mode;
     get('edit-' + day).setAttribute('aria-pressed', String(day === mode));
   }
 }
-get('edit-weekday').onclick = () => showTimetable('weekday');
-get('edit-holiday').onclick = () => showTimetable('holiday');
+for (const mode of ['weekday', 'holiday']) {
+  get('edit-' + mode).onclick = () => {
+    if (timetableMode !== mode && addPendingTime()) showTimetable(mode);
+  };
+}
 
 function openDirection({ station, line, direction } = {}) {
   directionEdit = { direction, station, line };
@@ -284,6 +334,7 @@ editor.addEventListener('cancel', (event) => {
 });
 form.onsubmit = (event) => {
   event.preventDefault();
+  if (!addPendingTime()) return;
   const fields = new FormData(form);
   const fail = (message) => { get('form-error').textContent = message; };
   const names = ['station', 'line', 'direction'].map((field) => fields.get(field).trim());

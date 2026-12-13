@@ -161,3 +161,8 @@ dialog .form-actions {
 .settings-content section + section { margin-top: 18px; }
 .backup-actions { display: grid; gap: 9px; }
 #backup-status:empty { display: none; }
+.quick-time-controls { display: flex; gap: 8px; }
+.quick-time-controls input { flex: 1; min-width: 0; }
+.quick-time-controls button { flex: none; }
+#quick-time-status { min-height: 1.2em; overflow-wrap: anywhere; }
+#quick-time-status.input-error { color: var(--accent); }
